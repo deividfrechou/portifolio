@@ -117,15 +117,41 @@
             transform: translateY(-5px);
         }
 
+        .redes-sociais-contato {
+            display: flex;
+            gap: 1rem;
+            margin: 2rem 0;
+        }
+
+        .redes-sociais-contato a {
+            width: 80px;
+            height: 80px;
+            background: rgba(0, 173, 181, 0.1);
+            border: 2px solid #00adb5;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #00adb5;
+            font-size: 1.5rem;
+            transition: all 0.3s;
+        }
+
+        .redes-sociais-contato a:hover {
+            background: #00adb5;
+            color: #fff;
+            transform: translateY(-5px);
+        }
+
+
         .btn {
             display: inline-block;
-            padding: 1rem 2.5rem;
+            padding: 1rem 2rem;
             background: #00adb5;
             color: #fff;
             text-decoration: none;
             border-radius: 50px;
             font-weight: 600;
-            margin-top: 1rem;
             transition: all 0.3s;
         }
 
@@ -183,7 +209,7 @@
         }
 
         .titulo {
-            font-size: 3rem;
+            font-size: 2.5rem;
             margin-bottom: 2rem;
         }
 
@@ -198,7 +224,7 @@
         }
 
         .sobre-conteudo p {
-            font-size: 1.1rem;
+            font-size: 1.3rem;
             line-height: 1.8;
             color: #aaa;
         }
@@ -403,78 +429,103 @@
             <p>Transformo ideias complexas em experiências digitais simples e funcionais. Focado em qualidade, performance e design moderno.</p>
             
             <div class="redes-sociais">
-                <a href="https://pt-br.facebook.com/deividfreechou" target="_blank"><i class="fab fa-facebook"></i></a>
+                <a href="https://api.whatsapp.com/send?phone=5551989505145&text=Bem%20vindo!" target="_blank"><i class="fab fa-whatsapp"></i></a>
                 <a href="https://www.linkedin.com/in/deividfrechou" target="_blank"><i class="fab fa-linkedin"></i></a>
                 <a href="https://www.instagram.com/deividfrechou" target="_blank"><i class="fab fa-instagram"></i></a>
-                <a href="https://api.whatsapp.com/send?phone=5551989505145&text=Bem%20vindo!" target="_blank"><i class="fab fa-whatsapp"></i></a>
                 <a href="https://www.youtube.com/@tecnologiacompartilhada" target="_blank"><i class="fa-brands fa-youtube"></i></a>
             </div>
 
-            <a href="curriculo.pdf" class="btn">Baixar Currículo</a>
+            <a href="https://github.com/deividfrechou" class="btn"><i class="fab fa-github"></i> Projetos GitHub</a>
         </div>
 
         <div class="inicio-img">
             <div class="borda-imagem"></div>
-            <img src="imagens/foto1.jpg" alt="Foto de Deivid Frechou" class="foto-perfil">
+            <img src="imagens/avatar1.jpg" alt="Foto de Deivid Frechou" class="foto-perfil">
         </div>
     </section>
 
     <section class="sobre" id="sobre">
         <div class="sobre-img">
-            <img src="imagens/foto2.png" alt="Sobre Deivid">
+            <img src="imagens/avatar2.png" alt="Sobre Deivid">
         </div>
 
         <div class="sobre-conteudo">
-            <h2 class="titulo">Sobre <span>Mim</span></h2>
+            <h2 class="titulo">Sobre Mim</h2>
             <h3>Desenvolvedor Apaixonado por Tecnologia</h3>
             <p>Sou comunicativo e com boa adaptação a novas funções e novos ambientes, facilidade no trabalho em equipe e gosto de receber Feedback aprendendo coisas novas.
-            <br><br>Com uma trajetória focada, busco sempre a excelência. Meu objetivo é ajudar empresas e clientes a alcançarem seus objetivos através de código limpo e interfaces intuitivas.</p>
+            <br>Com uma trajetória focada, busco sempre a excelência. Meu objetivo é ajudar empresas e clientes a alcançarem seus objetivos através de código limpo e interfaces intuitivas.</p>
         </div>
     </section>
 
     <section id="habilidades" class="habilidades">
-        <h2 class="titulo-secao">Minhas <span style="color: #00adb5;">Habilidades</span></h2>
+        <h2 class="titulo-secao">Habilidades</h2>
         
         <div class="grade-habilidades">
+
+            <div class="card-habilidade">
+                <div class="icone-habilidade"><i class="fa-brands fa-html5"></i></div>
+                <h3>HTML</h3>
+            </div>
+            <div class="card-habilidade">
+                <div class="icone-habilidade"><i class="fa-brands fa-css3-alt"></i></div>
+                <h3>CSS</h3>
+            </div>
             <div class="card-habilidade">
                 <div class="icone-habilidade">💻</div>
-                <h3>Front-end</h3>
-                <p>HTML, CSS, JavaScript, React, Vue.js, TypeScript</p>
+                <h3>JavaScript</h3>
             </div>
-            
             <div class="card-habilidade">
-                <div class="icone-habilidade">⚙️</div>
-                <h3>Back-end</h3>
-                <p>Node.js, Python, PHP, Java, Express, Django</p>
+                <div class="icone-habilidade">💻</div>
+                <h3>PHP</h3>
             </div>
-            
             <div class="card-habilidade">
-                <div class="icone-habilidade">🗄️</div>
-                <h3>Database</h3>
-                <p>MySQL, PostgreSQL, MongoDB, Redis</p>
+                <div class="icone-habilidade">💻</div>
+                <h3>Java Desktop</h3>
             </div>
-            
+           <div class="card-habilidade">
+                <div class="icone-habilidade">💻</div>
+                <h3>Python</h3>
+            </div>
             <div class="card-habilidade">
-                <div class="icone-habilidade">🚀</div>
-                <h3>DevOps</h3>
-                <p>Docker, Git, CI/CD, AWS, Linux</p>
+                <div class="icone-habilidade">💻</div>
+                <h3>GitHub</h3>
             </div>
+            <div class="card-habilidade">
+                <div class="icone-habilidade">💻</div>
+                <h3>Wordpress</h3>
+            </div>
+            <div class="card-habilidade">
+                <div class="icone-habilidade">💻</div>
+                <h3>Bootstrap</h3>
+            </div>
+            <div class="card-habilidade">
+                <div class="icone-habilidade">💻</div>
+                <h3>React</h3>
+            </div>
+            <div class="card-habilidade">
+                <div class="icone-habilidade">💻</div>
+                <h3>Node</h3>
+            </div>
+
         </div>
     </section>
 
     <section id="projetos" class="projetos">
-        <h2 class="titulo-secao">Projetos em <span style="color: #00adb5;">Destaque</span></h2>
+        <h2 class="titulo-secao">Projetos em Destaque</h2>
         
         <div class="grade-projetos">
+
             <div class="card-projeto">
-                <div class="imagem-projeto">🌐</div>
+              <div class="imagem-projeto">🌐</div>
                 <div class="conteudo-projeto">
-                    <h3>E-commerce Platform</h3>
-                    <p>Plataforma completa de e-commerce com painel administrativo, sistema de pagamentos e gestão de estoque.</p>
+                    <a href="https://www.youtube.com/watch?v=nyOETp6ix64"><h3>Sistema Biblioteca</h3></a>
+                    <p>Plataforma completa gestão de usuários, livros e emprestimos de livros.</p>
                     <div class="tags-projeto">
-                        <span class="tag">React</span>
-                        <span class="tag">Node.js</span>
-                        <span class="tag">MongoDB</span>
+                        <span class="tag">HTML</span>
+                        <span class="tag">CSS</span>
+                        <span class="tag">Javsscript</span>
+                        <span class="tag">PHP</span>
+                        <span class="tag">MariaDb</span>
                     </div>
                 </div>
             </div>
@@ -482,12 +533,12 @@
             <div class="card-projeto">
                 <div class="imagem-projeto">📱</div>
                 <div class="conteudo-projeto">
-                    <h3>App Mobile</h3>
-                    <p>Aplicativo mobile multiplataforma para gerenciamento de tarefas com sincronização em tempo real.</p>
+                    <a href="https://deividfrechou.github.io/jogodaforca/index.htm"><h3>Jogo da Forca</h3></a>
+                    <p>Jogo web da forca, palavras aletórias e muita diversão.</p>
                     <div class="tags-projeto">
-                        <span class="tag">React Native</span>
-                        <span class="tag">Firebase</span>
-                        <span class="tag">TypeScript</span>
+                        <span class="tag">HTML</span>
+                        <span class="tag">CSS</span>
+                        <span class="tag">JavaScript</span>
                     </div>
                 </div>
             </div>
@@ -495,12 +546,12 @@
             <div class="card-projeto">
                 <div class="imagem-projeto">🎨</div>
                 <div class="conteudo-projeto">
-                    <h3>Design System</h3>
-                    <p>Sistema de design completo com componentes reutilizáveis e documentação interativa.</p>
+                    <a href="https://deividfrechou.github.io/atividades"><h3>Blog</h3></a>
+                    <p>Blog de atividades com exercícios para que meus alunos possam baixar e exercitar seus conhecimentos</p>
                     <div class="tags-projeto">
-                        <span class="tag">Vue.js</span>
-                        <span class="tag">Storybook</span>
-                        <span class="tag">Sass</span>
+                        <span class="tag">HTML</span>
+                        <span class="tag">CSS</span>
+                        <span class="tag">JavaScript</span> 
                     </div>
                 </div>
             </div>
@@ -508,28 +559,28 @@
     </section>
 
     <section id="contato" class="contato">
-        <h2 class="titulo-secao">Vamos Trabalhar <span style="color: #00adb5;">Juntos?</span></h2>
+        <h2 class="titulo-secao">Vamos Trabalhar Juntos?</h2>
         <div class="conteudo-contato">
             <p>Estou sempre aberto a novos desafios e oportunidades. Entre em contato comigo através das redes sociais!</p>
             
-            <div class="redes-sociais" style="justify-content: center;">
-                <a href="https://pt-br.facebook.com/deividfreechou" target="_blank"><i class="fab fa-facebook"></i></a>
-                <a href="https://www.linkedin.com/in/deividfrechou" target="_blank"><i class="fab fa-linkedin"></i></a>
-                <a href="https://www.instagram.com/deividfrechou" target="_blank"><i class="fab fa-instagram"></i></a>
-                <a href="https://api.whatsapp.com/send?phone=5551989505145&text=Bem%20vindo!" target="_blank"><i class="fab fa-whatsapp"></i></a>
-                <a href="https://www.youtube.com/@tecnologiacompartilhada" target="_blank"><i class="fa-brands fa-youtube"></i></a>
+            <div class="redes-sociais-contato" style="justify-content: center;">
+                 <a href="https://api.whatsapp.com/send?phone=5551989505145&text=Bem%20vindo!" target="_blank"><i class="fab fa-whatsapp fa-2x"></i></a>
+                <a href="https://github.com/deividfrechou" target="_blank"><i class="fab fa-github fa-2x"></i></a>
+                <a href="https://www.linkedin.com/in/deividfrechou" target="_blank"><i class="fab fa-linkedin fa-2x"></i></a>
+                <a href="https://www.instagram.com/deividfrechou" target="_blank"><i class="fab fa-instagram fa-2x"></i></a>
+                <a href="https://www.youtube.com/@tecnologiacompartilhada" target="_blank"><i class="fa-brands fa-youtube fa-2x"></i></a>
             </div>
         </div>
     </section>
 
     <footer>
-        <p>&copy; 2026 Deivid Frechou. Todos os direitos reservados.</p>
+        <p>&copy; 2026 - Deivid Frechou</p>
     </footer>
 
     <script src="https://unpkg.com/typed.js@2.0.16/dist/typed.umd.js"></script>
     <script>
         const typed = new Typed('.texto-multiplo', {
-            strings: ['Full Stack Developer', 'Web Developer', 'Front-end Developer', 'Back-end Developer'],
+            strings: ['Web Developer', 'Front-end Developer'],
             typeSpeed: 100,
             backSpeed: 100,
             backDelay: 1000,
