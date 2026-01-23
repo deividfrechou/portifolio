@@ -1,0 +1,753 @@
+/* ============================================
+   PORTFÓLIO - DEIVID FRECHOU
+   Arquivo: style.css
+   Descrição: Estilos principais do portfólio
+   Autor: Deivid Frechou
+   Data: 2026
+   ============================================ */
+
+/* ============================================
+   RESET E CONFIGURAÇÕES GLOBAIS
+   ============================================ */
+
+/* Remove margens e paddings padrão de todos os elementos */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box; /* Inclui padding e border no cálculo de width/height */
+}
+
+/* Configurações do body (corpo da página) */
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: #0a0a0a; /* Fundo escuro */
+    color: #fff; /* Texto branco */
+    overflow-x: hidden; /* Remove scroll horizontal */
+    line-height: 1.6; /* Espaçamento entre linhas */
+}
+
+/* ============================================
+   ANIMAÇÕES DE SCROLL REVEAL
+   ============================================ */
+
+/* Classe base para elementos que serão animados */
+.scroll-reveal {
+    opacity: 0; /* Inicia invisível */
+    transition: all 0.8s ease-out; /* Transição suave de 0.8 segundos */
+}
+
+/* Animação vindo da esquerda */
+.scroll-reveal.reveal-left {
+    transform: translateX(-100px); /* Desloca 100px para esquerda */
+}
+
+/* Animação vindo da direita */
+.scroll-reveal.reveal-right {
+    transform: translateX(100px); /* Desloca 100px para direita */
+}
+
+/* Animação vindo de baixo */
+.scroll-reveal.reveal-bottom {
+    transform: translateY(100px); /* Desloca 100px para baixo */
+}
+
+/* Animação com escala (zoom) */
+.scroll-reveal.reveal-scale {
+    transform: scale(0.85); /* Reduz para 85% do tamanho */
+}
+
+/* Estado ativo - elemento visível */
+.scroll-reveal.active {
+    opacity: 1; /* Totalmente visível */
+    transform: translateX(0) translateY(0) scale(1); /* Posição e tamanho normais */
+}
+
+/* ============================================
+   CABEÇALHO (HEADER)
+   ============================================ */
+
+/* Container principal do cabeçalho */
+header {
+    position: fixed; /* Fixa no topo ao rolar */
+    top: 0;
+    width: 100%;
+    padding: 1.5rem 10%; /* Espaçamento interno */
+    background: rgba(10, 10, 10, 0.95); /* Fundo semi-transparente */
+    backdrop-filter: blur(10px); /* Efeito de desfoque no fundo */
+    display: flex;
+    justify-content: space-between; /* Espaça logo e menu */
+    align-items: center;
+    z-index: 1000; /* Sempre acima de outros elementos */
+    border-bottom: 1px solid rgba(0, 173, 181, 0.2); /* Borda inferior sutil */
+}
+
+/* Estilo do logo */
+.logo {
+    font-size: 1.8rem;
+    font-weight: 700; /* Negrito */
+    color: #00adb5; /* Cor ciano */
+    letter-spacing: 2px; /* Espaçamento entre letras */
+}
+
+/* Links do menu de navegação */
+nav a {
+    color: #fff;
+    text-decoration: none; /* Remove sublinhado */
+    margin-left: 2.5rem; /* Espaçamento entre links */
+    font-size: 1rem;
+    font-weight: 500;
+    transition: color 0.3s; /* Transição suave na cor */
+}
+
+/* Efeito hover nos links */
+nav a:hover {
+    color: #00adb5; /* Muda para ciano ao passar o mouse */
+}
+
+/* ============================================
+   SEÇÃO INÍCIO (HOME)
+   ============================================ */
+
+/* Container da seção início */
+.inicio {
+    min-height: 100vh; /* Altura mínima de 100% da tela */
+    display: flex;
+    align-items: center; /* Centraliza verticalmente */
+    justify-content: space-between; /* Espaça conteúdo e imagem */
+    padding: 8rem 10% 2rem; /* Espaçamento (top, lateral, bottom) */
+    gap: 4rem; /* Espaço entre elementos flex */
+}
+
+/* Conteúdo textual do início */
+.inicio-conteudo {
+    max-width: 50%; /* Ocupa no máximo 50% da largura */
+}
+
+/* Subtítulo "Olá, eu sou" */
+.inicio-conteudo h3 {
+    font-size: 2rem;
+    color: #00adb5;
+    margin-bottom: 1rem;
+}
+
+/* Título principal com nome */
+.inicio-conteudo h1 {
+    font-size: 4rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+}
+
+/* Texto com animação de digitação */
+.texto-multiplo {
+    color: #00adb5;
+}
+
+/* Parágrafo descritivo */
+.inicio-conteudo p {
+    font-size: 1.1rem;
+    line-height: 1.6;
+    color: #aaa; /* Cinza claro */
+    margin: 1.5rem 0;
+}
+
+/* ============================================
+   REDES SOCIAIS
+   ============================================ */
+
+/* Container das redes sociais (versão pequena) */
+.redes-sociais {
+    display: flex;
+    gap: 1rem; /* Espaço entre ícones */
+    margin: 2rem 0;
+}
+
+/* Estilo dos ícones de redes sociais */
+.redes-sociais a {
+    width: 50px;
+    height: 50px;
+    background: rgba(0, 173, 181, 0.1); /* Fundo semi-transparente */
+    border: 2px solid #00adb5;
+    border-radius: 50%; /* Formato circular */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #00adb5;
+    font-size: 1.5rem;
+    transition: all 0.3s; /* Transição suave */
+}
+
+/* Efeito hover nas redes sociais */
+.redes-sociais a:hover {
+    background: #00adb5; /* Fundo sólido */
+    color: #fff; /* Texto branco */
+    transform: translateY(-5px); /* Move para cima */
+}
+
+/* Container das redes sociais (versão grande - contato) */
+.redes-sociais-contato {
+    display: flex;
+    gap: 1rem;
+    margin: 2rem 0;
+    justify-content: center; /* Centraliza os ícones */
+}
+
+/* Estilo dos ícones de contato (maiores) */
+.redes-sociais-contato a {
+    width: 80px;
+    height: 80px;
+    background: rgba(0, 173, 181, 0.1);
+    border: 2px solid #00adb5;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #00adb5;
+    font-size: 1.5rem;
+    transition: all 0.3s;
+}
+
+/* Efeito hover nos ícones de contato */
+.redes-sociais-contato a:hover {
+    background: #00adb5;
+    color: #fff;
+    transform: translateY(-5px);
+}
+
+/* ============================================
+   BOTÕES
+   ============================================ */
+
+/* Estilo padrão dos botões */
+.btn {
+    display: inline-block;
+    padding: 1rem 2rem;
+    background: #00adb5;
+    color: #fff;
+    text-decoration: none;
+    border-radius: 50px; /* Bordas arredondadas */
+    font-weight: 600;
+    transition: all 0.3s;
+}
+
+/* Efeito hover nos botões */
+.btn:hover {
+    background: #008b94; /* Tom mais escuro */
+    transform: translateY(-3px); /* Move para cima */
+}
+
+/* ============================================
+   IMAGEM DE PERFIL (INÍCIO)
+   ============================================ */
+
+/* Container da imagem de perfil */
+.inicio-img {
+    position: relative;
+    width: 400px;
+    height: 400px;
+}
+
+/* Borda animada girando */
+.borda-imagem {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    border: 3px solid #00adb5;
+    border-radius: 50%;
+    animation: girarBorda 10s linear infinite; /* Animação infinita */
+}
+
+/* Keyframes para rotação da borda */
+@keyframes girarBorda {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* Foto de perfil */
+.foto-perfil {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%); /* Centraliza perfeitamente */
+    width: 90%;
+    height: 90%;
+    border-radius: 50%;
+    object-fit: cover; /* Mantém proporção da imagem */
+    border: 5px solid rgba(0, 173, 181, 0.3);
+}
+
+/* ============================================
+   SEÇÃO SOBRE
+   ============================================ */
+
+/* Container da seção sobre */
+.sobre {
+    padding: 4rem 10%;
+    display: flex;
+    align-items: center;
+    gap: 4rem;
+    min-height: 100vh;
+}
+
+/* Imagem da seção sobre */
+.sobre-img img {
+    width: 400px;
+    border-radius: 20px;
+    border: 3px solid #00adb5;
+}
+
+/* Título de seções */
+.titulo {
+    font-size: 2.5rem;
+    margin-bottom: 2rem;
+}
+
+/* Destaque no título */
+.titulo span {
+    color: #00adb5;
+}
+
+/* Subtítulo da seção sobre */
+.sobre-conteudo h3 {
+    font-size: 1.8rem;
+    color: #00adb5;
+    margin-bottom: 1rem;
+}
+
+/* Parágrafo da seção sobre */
+.sobre-conteudo p {
+    font-size: 1.3rem;
+    line-height: 1.8;
+    color: #aaa;
+    margin-bottom: 1rem;
+}
+
+/* ============================================
+   SEÇÃO HABILIDADES
+   ============================================ */
+
+/* Container da seção habilidades */
+.habilidades {
+    padding: 4rem 10%;
+    min-height: 100vh;
+}
+
+/* Título de seção centralizado */
+.titulo-secao {
+    font-size: 3rem;
+    text-align: center;
+    margin-bottom: 4rem;
+}
+
+/* Grade de cards de habilidades */
+.grade-habilidades {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); /* Grid responsivo */
+    gap: 2rem;
+    margin-top: 10rem;
+}
+
+/* Card individual de habilidade */
+.card-habilidade {
+    background: rgba(0, 173, 181, 0.05);
+    padding: 0.8rem;
+    border-radius: 15px;
+    border: 2px solid rgba(0, 173, 181, 0.2);
+    text-align: center;
+    transition: all 0.3s;
+}
+
+/* Efeito hover no card de habilidade */
+.card-habilidade:hover {
+    background: rgba(0, 173, 181, 0.1);
+    border-color: #00adb5;
+    transform: translateY(-10px); /* Levanta o card */
+}
+
+/* Ícone da habilidade */
+.icone-habilidade {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+}
+
+/* Título do card de habilidade */
+.card-habilidade h3 {
+    color: #00adb5;
+    font-size: 1.5rem;
+    margin-bottom: 1rem;
+}
+
+/* Descrição do card de habilidade */
+.card-habilidade p {
+    color: #aaa;
+    line-height: 1.6;
+}
+
+/* ============================================
+   SEÇÃO PROJETOS
+   ============================================ */
+
+/* Container da seção projetos */
+.projetos {
+    padding: 4rem 10%;
+    min-height: 100vh;
+}
+
+/* Grade de cards de projetos */
+.grade-projetos {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); /* Grid responsivo */
+    gap: 2rem;
+    margin-top: 3rem;
+}
+
+/* Card individual de projeto */
+.card-projeto {
+    background: rgba(0, 173, 181, 0.05);
+    border-radius: 15px;
+    border: 2px solid rgba(0, 173, 181, 0.2);
+    overflow: hidden; /* Esconde conteúdo que ultrapassa bordas */
+    transition: all 0.3s;
+}
+
+/* Efeito hover no card de projeto */
+.card-projeto:hover {
+    border-color: #00adb5;
+    transform: translateY(-10px);
+}
+
+/* Container da imagem do projeto */
+.imagem-projeto {
+    text-align: center;
+    padding: 2rem;
+    background: rgba(0, 173, 181, 0.1);
+}
+
+/* Imagem do projeto */
+.img-projeto {
+    width: 200px;
+    max-width: 100%; /* Responsivo */
+}
+
+/* Conteúdo textual do card de projeto */
+.conteudo-projeto {
+    padding: 1.5rem;
+}
+
+/* Título do projeto */
+.conteudo-projeto h3 {
+    color: #00adb5;
+    font-size: 1.5rem;
+    margin-bottom: 1rem;
+}
+
+/* Link do título do projeto */
+.conteudo-projeto a {
+    text-decoration: none;
+}
+
+.conteudo-projeto a:hover h3 {
+    text-decoration: underline;
+}
+
+/* Descrição do projeto */
+.conteudo-projeto p {
+    color: #aaa;
+    line-height: 1.6;
+    margin-bottom: 1rem;
+}
+
+/* Container das tags de tecnologia */
+.tags-projeto {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap; /* Quebra linha se necessário */
+}
+
+/* Tag individual de tecnologia */
+.tag {
+    background: rgba(0, 173, 181, 0.2);
+    color: #00adb5;
+    padding: 0.3rem 0.8rem;
+    border-radius: 20px;
+    font-size: 0.85rem;
+}
+
+/* ============================================
+   SEÇÃO CONTATO
+   ============================================ */
+
+/* Container da seção contato */
+.contato {
+    padding: 4rem 10%;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+/* Conteúdo centralizado do contato */
+.conteudo-contato {
+    text-align: center;
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+/* Parágrafo da seção contato */
+.conteudo-contato p {
+    font-size: 1.2rem;
+    color: #aaa;
+    margin-bottom: 2rem;
+}
+
+/* ============================================
+   RODAPÉ (FOOTER)
+   ============================================ */
+
+footer {
+    background: rgba(10, 10, 10, 0.95);
+    padding: 2rem 10%;
+    text-align: center;
+    border-top: 1px solid rgba(0, 173, 181, 0.2);
+    color: #aaa;
+}
+
+/* ============================================
+   RESPONSIVIDADE - TABLETS
+   Telas entre 769px e 1024px
+   ============================================ */
+
+@media (max-width: 1024px) {
+    /* Reduz tamanho das fontes */
+    .inicio-conteudo h1 {
+        font-size: 3rem;
+    }
+
+    .inicio-conteudo h3 {
+        font-size: 1.6rem;
+    }
+
+    /* Reduz tamanho da imagem */
+    .inicio-img {
+        width: 350px;
+        height: 350px;
+    }
+
+    .sobre-img img {
+        width: 350px;
+    }
+
+    /* Ajusta padding das seções */
+    header {
+        padding: 1.5rem 5%;
+    }
+
+    .inicio, .sobre, .habilidades, .projetos, .contato {
+        padding-left: 5%;
+        padding-right: 5%;
+    }
+}
+
+/* ============================================
+   RESPONSIVIDADE - SMARTPHONES
+   Telas até 768px
+   ============================================ */
+
+@media (max-width: 768px) {
+    /* Ajusta direção do flex para coluna */
+    .inicio {
+        flex-direction: column;
+        padding-top: 6rem;
+        text-align: center;
+    }
+
+    /* Conteúdo ocupa 100% da largura */
+    .inicio-conteudo {
+        max-width: 100%;
+    }
+
+    /* Reduz tamanho da fonte do título */
+    .inicio-conteudo h1 {
+        font-size: 2.5rem;
+    }
+
+    .inicio-conteudo h3 {
+        font-size: 1.4rem;
+    }
+
+    .inicio-conteudo p {
+        font-size: 1rem;
+    }
+
+    /* Reduz tamanho da imagem de perfil */
+    .inicio-img {
+        width: 300px;
+        height: 300px;
+        margin-top: 2rem;
+    }
+
+    /* Centraliza redes sociais */
+    .redes-sociais {
+        justify-content: center;
+    }
+
+    /* Seção sobre em coluna */
+    .sobre {
+        flex-direction: column;
+        text-align: center;
+        padding: 4rem 5% !important;
+    }
+
+    /* ESCONDE a imagem avatar2 em mobile */
+    .sobre-img {
+        display: none;
+    }
+
+    /* Ajusta conteúdo da seção sobre para ocupar toda largura */
+    .sobre-conteudo {
+        max-width: 100%;
+        width: 100%;
+    }
+
+    .sobre-conteudo h2 {
+        font-size: 2rem;
+    }
+
+    .sobre-conteudo h3 {
+        font-size: 1.5rem;
+    }
+
+    .sobre-conteudo p {
+        font-size: 1.1rem;
+        text-align: justify;
+        line-height: 1.8;
+    }
+
+    /* Esconde navegação em mobile */
+    nav {
+        display: none;
+    }
+
+    /* Ajusta título das seções */
+    .titulo-secao {
+        font-size: 2.2rem;
+    }
+
+    /* Ajusta grade de habilidades */
+    .grade-habilidades {
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 1.5rem;
+        margin-top: 3rem;
+    }
+
+    /* Ajusta grade de projetos */
+    .grade-projetos {
+        grid-template-columns: 1fr;
+    }
+
+    /* Reduz tamanho dos ícones de contato */
+    .redes-sociais-contato a {
+        width: 60px;
+        height: 60px;
+        font-size: 1.2rem;
+    }
+}
+
+/* ============================================
+   RESPONSIVIDADE - SMARTPHONES PEQUENOS
+   Telas até 480px
+   ============================================ */
+
+@media (max-width: 480px) {
+    /* Reduz ainda mais os tamanhos */
+    .inicio-conteudo h1 {
+        font-size: 2rem;
+    }
+
+    .inicio-conteudo h3 {
+        font-size: 1.2rem;
+    }
+
+    .logo {
+        font-size: 1.4rem;
+    }
+
+    .titulo-secao {
+        font-size: 1.8rem;
+    }
+
+    .inicio-img {
+        width: 250px;
+        height: 250px;
+    }
+
+    .sobre-img img {
+        max-width: 280px;
+    }
+
+    /* Ajusta padding geral */
+    header {
+        padding: 1rem 5%;
+    }
+
+    .inicio, .sobre, .habilidades, .projetos, .contato {
+        padding: 3rem 5%;
+    }
+
+    /* Reduz tamanho dos cards de habilidades */
+    .card-habilidade {
+        padding: 1.5rem 1rem;
+    }
+
+    .icone-habilidade {
+        font-size: 2.5rem;
+    }
+
+    .card-habilidade h3 {
+        font-size: 1.2rem;
+    }
+
+    /* Ajusta botões */
+    .btn {
+        padding: 0.8rem 1.5rem;
+        font-size: 0.9rem;
+    }
+
+    /* Reduz ícones de redes sociais */
+    .redes-sociais a {
+        width: 40px;
+        height: 40px;
+        font-size: 1.2rem;
+    }
+
+    .redes-sociais-contato a {
+        width: 50px;
+        height: 50px;
+        font-size: 1rem;
+    }
+}
+
+/* ============================================
+   RESPONSIVIDADE - TELAS GRANDES
+   Telas acima de 1400px
+   ============================================ */
+
+@media (min-width: 1400px) {
+    /* Aumenta padding para telas grandes */
+    header {
+        padding: 1.5rem 15%;
+    }
+
+    .inicio, .sobre, .habilidades, .projetos, .contato {
+        padding-left: 15%;
+        padding-right: 15%;
+    }
+
+    /* Limita largura máxima */
+    .inicio-conteudo {
+        max-width: 600px;
+    }
+
+    .conteudo-contato {
+        max-width: 900px;
+    }
+}
