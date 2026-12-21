@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <!--
+    ============================================================
+    PORTFÓLIO EM FORMA DE JOGO — index.html
+    ------------------------------------------------------------
+    Este arquivo contém apenas a ESTRUTURA da página:
+      - a tela inicial (título + instruções)
+      - o canvas onde o mapa é desenhado
+      - o HUD (progresso + minimapa)
+      - a caixa de diálogo das conversas
+      - os controles de toque para celular
+
+    O visual fica em   estilo.css
+    A lógica do jogo fica em   codigo.js
+
+    Arquivos de imagem necessários (na MESMA pasta deste arquivo):
+      construcoes.png  -> casas, prédios e objetos (poço, fonte...)
+      deivao.png       -> personagem (4 direções x 4 quadros)
+      mapa.png         -> tiles do chão, árvores, flores e pedras
+    ============================================================
+  -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <title>Portfólio do Deivid — explore a cidade</title>
+  <meta name="description" content="Portfólio interativo em pixel art: caminhe pela cidade e conheça a formação, a experiência, as skills e os projetos do Deivid.">
+
+  <!-- Fontes pixeladas (se estiver sem internet, o navegador usa as fontes reserva do CSS) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+
+  <!-- ========== CANVAS DO JOGO (o mapa é desenhado aqui) ========== -->
+  <canvas id="jogo" aria-label="Mapa do portfólio. Use as setas ou WASD para andar."></canvas>
+
+  <!-- ========== HUD: progresso e minimapa ========== -->
+  <div id="hud" hidden>
+    <div id="hud-progresso" class="painel">
+      <span class="hud-rotulo">Locais visitados</span>
+      <strong id="contador">0/12</strong>
+    </div>
+    <canvas id="minimapa" class="painel" width="144" height="112" aria-label="Minimapa"></canvas>
+  </div>
+
+  <!-- Aviso que aparece quando o jogador está perto de alguém/algo -->
+  <div id="aviso-interacao" class="painel" hidden>
+    <kbd>E</kbd> <span id="aviso-texto">Conversar</span>
+  </div>
+
+  <!-- Mensagens rápidas (ex.: "Você visitou todos os locais!") -->
+  <div id="aviso-topo" class="painel" hidden role="status"></div>
+
+  <!-- ========== CAIXA DE DIÁLOGO ========== -->
+  <section id="dialogo" class="painel" hidden role="dialog" aria-modal="false" aria-labelledby="dialogo-nome">
+    <header id="dialogo-cabecalho">
+      <canvas id="retrato" width="64" height="64" aria-hidden="true"></canvas>
+      <div id="dialogo-identificacao">
+        <h2 id="dialogo-nome">Nome</h2>
+        <p id="dialogo-local">Local</p>
+      </div>
+      <button id="dialogo-fechar" type="button" aria-label="Fechar conversa (Esc)">✕</button>
+    </header>
+
+    <!-- Aqui vão aparecendo as falas, uma a cada clique na seta para baixo -->
+    <div id="dialogo-log" aria-live="polite"></div>
+
+    <footer id="dialogo-rodape">
+      <span id="dialogo-links"></span>   <!-- botões de link (projetos, GitHub...) criados pelo codigo.js -->
+      <span id="dialogo-dica">▼ Seta para baixo</span>
+      <button id="dialogo-proximo" class="botao" type="button">Próximo ▼</button>
+    </footer>
+  </section>
+
+  <!-- ========== CONTROLES DE TOQUE (só aparecem em celular/tablet) ========== -->
+  <div id="controles-toque" hidden>
+    <div id="direcional">
+      <button type="button" data-dir="cima"     aria-label="Subir">▲</button>
+      <button type="button" data-dir="esquerda" aria-label="Esquerda">◀</button>
+      <button type="button" data-dir="direita"  aria-label="Direita">▶</button>
+      <button type="button" data-dir="baixo"    aria-label="Descer">▼</button>
+    </div>
+    <button id="botao-acao" type="button" aria-label="Conversar ou avançar">A</button>
+  </div>
+
+  <!-- ========== TELA INICIAL / CARREGAMENTO ========== -->
+  <div id="tela-inicial">
+    <div id="tela-inicial-caixa" class="painel">
+      <h1>Portfólio do Deivid</h1>
+      <p class="subtitulo">Caminhe pela cidade e visite cada lugar para conhecer minha formação, minha experiência, minhas skills e meus projetos.</p>
+
+      <ul id="instrucoes">
+        <li><kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd> ou <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> para andar</li>
+        <li><kbd>Shift</kbd> para correr</li>
+        <li><kbd>E</kbd> ou <kbd>Espaço</kbd> para conversar</li>
+        <li><kbd>↓</kbd> durante a conversa para ver a próxima informação</li>
+        <li><kbd>Esc</kbd> para sair da conversa</li>
+      </ul>
+
+      <button id="botao-iniciar" class="botao" type="button" disabled>Carregando imagens…</button>
+      <p id="mensagem-erro" role="alert" hidden></p>
+      <noscript><p>Este portfólio precisa de JavaScript ativado para funcionar.</p></noscript>
+    </div>
+  </div>
+
+  <script src="codigo.js"></script>
+</body>
+</html>
