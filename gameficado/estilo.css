@@ -2,24 +2,23 @@
    PORTFÓLIO EM FORMA DE JOGO — estilo.css
    --------------------------------------------------------------------------
    Aqui fica todo o visual da interface (tudo que NÃO é o mapa em si).
-   O mapa é desenhado no <canvas> pelo codigo.js.
+   O mapa, os personagens e os vírus são desenhados no <canvas> pelo codigo.js.
 
    Índice:
      1. Variáveis de cor e fonte
      2. Base da página e canvas
      3. Painéis (a moldura "pixelada" usada em todo lugar)
      4. Tela inicial
-     5. HUD (progresso, minimapa, avisos)
-     6. Caixa de diálogo
-     7. Controles de toque (celular)
-     8. Responsividade e acessibilidade
+     5. HUD (pontos, minimapa, avisos)
+     6. Painel de informação
+     7. Tela de vitória
+     8. Controles de toque (joystick e botões)
+     9. Responsividade (celular, tablet, computador) e acessibilidade
    ========================================================================== */
 
 
 /* ==========================================================================
    1. VARIÁVEIS DE COR E FONTE
-   A paleta foi tirada dos próprios sprites: azul-noite das janelas,
-   creme das paredes e dourado do troféu.
    ========================================================================== */
 :root {
   --noite:       #151a30;   /* fundo dos painéis */
@@ -29,11 +28,17 @@
   --ouro:        #f2b632;   /* destaques e botões */
   --ouro-escuro: #b57d0e;   /* sombra dos botões */
   --tijolo:      #b5472f;   /* alertas e botão de fechar */
-  --agua:        #3f9bf0;   /* detalhes azuis (tags de skills) */
+  --agua:        #3f9bf0;   /* tags de skills */
+  --verde:       #5fd35f;   /* "visitado" / sucesso */
 
-  /* Fonte "de título" (pixel) e fonte "de leitura" (mais legível) */
   --fonte-titulo: 'Press Start 2P', 'Courier New', monospace;
   --fonte-texto:  'VT323', 'Courier New', monospace;
+
+  /* Áreas seguras (celulares com "notch" e barras do sistema) */
+  --seg-topo:  env(safe-area-inset-top, 0px);
+  --seg-baixo: env(safe-area-inset-bottom, 0px);
+  --seg-esq:   env(safe-area-inset-left, 0px);
+  --seg-dir:   env(safe-area-inset-right, 0px);
 }
 
 
@@ -46,13 +51,15 @@ html, body {
   margin: 0;
   height: 100%;
   overflow: hidden;                 /* o jogo ocupa a tela toda, sem rolagem */
+  overscroll-behavior: none;
   background: #0c1020;
   color: var(--creme);
   font-family: var(--fonte-texto);
   -webkit-user-select: none;
   user-select: none;
+  -webkit-touch-callout: none;
   -webkit-tap-highlight-color: transparent;
-  touch-action: none;               /* evita zoom/rolagem ao tocar nos botões */
+  touch-action: none;               /* evita zoom/rolagem ao tocar nos controles */
 }
 
 #jogo {
@@ -61,7 +68,6 @@ html, body {
   inset: 0;
   width: 100%;
   height: 100%;
-  image-rendering: auto;
 }
 
 [hidden] { display: none !important; }
@@ -98,7 +104,7 @@ kbd {
 
 .botao {
   display: inline-block;
-  padding: .7em 1.1em;
+  padding: .8em 1.2em;
   font-family: var(--fonte-titulo);
   font-size: 11px;
   line-height: 1.4;
@@ -118,14 +124,17 @@ button:focus-visible,
 a:focus-visible { outline: 3px dashed var(--creme); outline-offset: 3px; }
 
 
+/* Áreas que precisam rolar com o dedo (o resto da página bloqueia gestos) */
+#info-lista, #tela-inicial-caixa, #vitoria-caixa { touch-action: pan-y; }
+
+
 /* ==========================================================================
    4. TELA INICIAL
-   Fica por cima do mapa (que já aparece ao fundo, escurecido).
    ========================================================================== */
 #tela-inicial {
   position: fixed;
   inset: 0;
-  z-index: 50;
+  z-index: 60;
   display: grid;
   place-items: center;
   padding: 16px;
@@ -134,7 +143,7 @@ a:focus-visible { outline: 3px dashed var(--creme); outline-offset: 3px; }
 }
 
 #tela-inicial-caixa {
-  width: min(640px, 100%);
+  width: min(660px, 100%);
   max-height: 100%;
   overflow: auto;
   padding: 28px 30px 30px;
@@ -153,7 +162,7 @@ a:focus-visible { outline: 3px dashed var(--creme); outline-offset: 3px; }
   margin: 0 0 18px;
   font-size: 26px;
   line-height: 1.15;
-  max-width: 34em;
+  max-width: 36em;
 }
 
 #instrucoes {
@@ -162,6 +171,14 @@ a:focus-visible { outline: 3px dashed var(--creme); outline-offset: 3px; }
   list-style: none;
   font-size: 24px;
   line-height: 1.9;
+  background: var(--noite-clara);
+}
+
+#instrucoes-toque {
+  margin: 0 0 22px;
+  padding: 12px 14px;
+  font-size: 24px;
+  line-height: 1.2;
   background: var(--noite-clara);
 }
 
@@ -178,11 +195,13 @@ a:focus-visible { outline: 3px dashed var(--creme); outline-offset: 3px; }
 
 
 /* ==========================================================================
-   5. HUD — progresso, minimapa e avisos
+   5. HUD — pontos, minimapa e avisos
    ========================================================================== */
 #hud {
   position: fixed;
-  inset: 14px 14px auto 14px;
+  top: calc(14px + var(--seg-topo));
+  left: calc(14px + var(--seg-esq));
+  right: calc(14px + var(--seg-dir));
   z-index: 10;
   display: flex;
   justify-content: space-between;
@@ -190,18 +209,33 @@ a:focus-visible { outline: 3px dashed var(--creme); outline-offset: 3px; }
   pointer-events: none;             /* o HUD não atrapalha toques no jogo */
 }
 
-#hud-progresso {
+#hud-esquerda { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
+
+#hud-placar {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
   padding: 10px 14px;
+  min-width: 170px;
 }
+.hud-linha { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
 .hud-rotulo { font-size: 20px; color: var(--creme-fraco); }
-#contador   { font-family: var(--fonte-titulo); font-size: 15px; color: var(--ouro); }
+#hud-placar strong { font-family: var(--fonte-titulo); font-size: 14px; color: var(--ouro); }
+
+#botao-tela-cheia {
+  pointer-events: auto;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  font-size: 22px;
+  line-height: 1;
+  color: var(--creme);
+  cursor: pointer;
+}
 
 #minimapa {
-  width: 180px;
-  height: 140px;
+  width: 176px;
+  height: 136px;
   padding: 0;
   image-rendering: pixelated;
 }
@@ -209,7 +243,7 @@ a:focus-visible { outline: 3px dashed var(--creme); outline-offset: 3px; }
 #aviso-interacao {
   position: fixed;
   left: 50%;
-  bottom: 12%;
+  bottom: calc(14% + var(--seg-baixo));
   z-index: 10;
   transform: translateX(-50%);
   padding: 10px 16px;
@@ -221,12 +255,12 @@ a:focus-visible { outline: 3px dashed var(--creme); outline-offset: 3px; }
 #aviso-topo {
   position: fixed;
   left: 50%;
-  top: 92px;
+  top: calc(92px + var(--seg-topo));
   z-index: 40;
   transform: translateX(-50%);
   max-width: min(520px, 92vw);
   padding: 12px 18px;
-  font-size: 24px;
+  font-size: 26px;
   line-height: 1.15;
   text-align: center;
 }
@@ -237,28 +271,32 @@ a:focus-visible { outline: 3px dashed var(--creme); outline-offset: 3px; }
 
 
 /* ==========================================================================
-   6. CAIXA DE DIÁLOGO
-   Aparece embaixo da tela. As falas vão sendo ACRESCENTADAS no
-   #dialogo-log (a conversa vai crescendo e rola sozinha para o fim).
+   6. PAINEL DE INFORMAÇÃO
+   Abre sozinho quando o vírus de uma construção é derrotado.
    ========================================================================== */
-#dialogo {
+#info {
   position: fixed;
   left: 50%;
-  bottom: 18px;
+  top: 50%;
   z-index: 30;
-  transform: translateX(-50%);
-  width: min(860px, calc(100vw - 32px));
-  max-height: 54vh;
+  transform: translate(-50%, -50%);
+  width: min(720px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px - var(--seg-topo) - var(--seg-baixo));
   display: flex;
   flex-direction: column;
-  padding: 14px 18px 14px;
+  padding: 16px 20px;
+  animation: surgir .22s steps(4);
 }
 
-#dialogo-cabecalho {
+@keyframes surgir {
+  from { transform: translate(-50%, -46%) scale(.94); opacity: 0; }
+}
+
+#info-cabecalho {
   display: flex;
   align-items: center;
   gap: 14px;
-  padding-bottom: 10px;
+  padding-bottom: 12px;
   border-bottom: 3px dashed var(--noite-clara);
 }
 
@@ -271,21 +309,21 @@ a:focus-visible { outline: 3px dashed var(--creme); outline-offset: 3px; }
   image-rendering: pixelated;
 }
 
-#dialogo-identificacao { flex: 1; min-width: 0; }
-#dialogo-nome {
-  margin: 0 0 6px;
+#info-identificacao { flex: 1; min-width: 0; }
+#info-titulo {
+  margin: 0 0 8px;
   font-family: var(--fonte-titulo);
   font-size: 13px;
-  line-height: 1.4;
+  line-height: 1.5;
   color: var(--ouro);
 }
-#dialogo-local { margin: 0; font-size: 22px; color: var(--creme-fraco); }
+#info-subtitulo { margin: 0; font-size: 22px; color: var(--verde); }
 
-#dialogo-fechar {
+#info-fechar {
   flex: none;
   align-self: flex-start;
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
   font-family: var(--fonte-titulo);
   font-size: 12px;
   color: #fff;
@@ -295,33 +333,28 @@ a:focus-visible { outline: 3px dashed var(--creme); outline-offset: 3px; }
   box-shadow: 0 3px 0 #7d2a19;
 }
 
-#dialogo-log {
+#info-lista {
   flex: 1;
+  margin: 0;
+  padding: 14px 4px 8px;
+  list-style: none;
   overflow-y: auto;
-  padding: 12px 4px 6px;
-  scroll-behavior: smooth;
   scrollbar-width: thin;
   scrollbar-color: var(--ouro) var(--noite-clara);
 }
 
-.fala {
+.item {
+  display: flex;
+  gap: 10px;
   margin: 0 0 10px;
   font-size: 28px;
   line-height: 1.12;
-  display: flex;
-  gap: 10px;
 }
-.fala .marca { flex: none; color: var(--ouro); }
-.fala .conteudo { flex: 1; min-width: 0; }
-.fala.antiga { opacity: .72; }
+.item .marca { flex: none; color: var(--ouro); }
+.item .conteudo { flex: 1; min-width: 0; }
 
-/* Chips das skills / listas dentro de uma fala */
-.tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 8px;
-}
+/* Etiquetinhas (usadas nas skills) */
+.tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 .tag {
   padding: 3px 10px 2px;
   font-size: 24px;
@@ -330,83 +363,165 @@ a:focus-visible { outline: 3px dashed var(--creme); outline-offset: 3px; }
   box-shadow: 0 3px 0 #1c5fa6;
 }
 
-#dialogo-rodape {
+#info-rodape {
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding-top: 10px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-top: 12px;
   border-top: 3px dashed var(--noite-clara);
 }
-#dialogo-dica {
-  flex: 1;
-  font-size: 22px;
-  color: var(--creme-fraco);
-  animation: piscar 1s steps(2) infinite;
-}
-#dialogo-links { display: flex; flex-wrap: wrap; gap: 10px; }
-#dialogo-proximo, #dialogo-links .botao { font-size: 10px; }
-
-@keyframes piscar { 50% { opacity: .25; } }
+#info-links, #vitoria-links { display: flex; flex-wrap: wrap; gap: 10px; }
+#info-continuar, #info-links .botao { font-size: 10px; }
 
 
 /* ==========================================================================
-   7. CONTROLES DE TOQUE
-   Só aparecem em telas de toque (o JS remove o "hidden" quando detecta).
+   7. TELA DE VITÓRIA
+   ========================================================================== */
+#vitoria {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(8, 11, 24, .82);
+}
+
+#vitoria-caixa {
+  width: min(600px, 100%);
+  max-height: 100%;
+  overflow: auto;
+  padding: 26px 26px 28px;
+  text-align: center;
+  animation: surgir-centro .3s steps(5);
+}
+@keyframes surgir-centro { from { transform: scale(.9); opacity: 0; } }
+
+#vitoria-trofeu { width: 96px; height: 96px; margin: 0 auto 6px; display: block; image-rendering: auto; }
+
+#vitoria-titulo {
+  margin: 0 0 14px;
+  font-family: var(--fonte-titulo);
+  font-size: clamp(15px, 3.6vw, 22px);
+  line-height: 1.5;
+  color: var(--ouro);
+  text-shadow: 3px 3px 0 #000;
+}
+#vitoria-texto { margin: 0 0 12px; font-size: 28px; line-height: 1.12; }
+#vitoria-pontos { margin: 0 0 18px; font-size: 24px; color: var(--creme-fraco); }
+#vitoria-pontos strong { font-family: var(--fonte-titulo); font-size: 14px; color: var(--verde); }
+#vitoria-links { justify-content: center; margin-bottom: 20px; }
+#vitoria-links .botao { font-size: 10px; }
+
+
+/* ==========================================================================
+   8. CONTROLES DE TOQUE
+   O JS mostra esta área só em aparelhos de toque.
    ========================================================================== */
 #controles-toque {
   position: fixed;
-  inset: auto 16px 16px 16px;
+  left: calc(18px + var(--seg-esq));
+  right: calc(18px + var(--seg-dir));
+  bottom: calc(18px + var(--seg-baixo));
   z-index: 20;
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
   pointer-events: none;
 }
-#controles-toque button {
-  pointer-events: auto;
-  font-family: var(--fonte-titulo);
-  color: var(--creme);
-  background: rgba(21, 26, 48, .78);
-  border: 3px solid var(--creme);
-  cursor: pointer;
-}
-#controles-toque button:active { background: var(--ouro); color: var(--noite); }
+#controles-toque > * { pointer-events: auto; }
 
-#direcional {
-  display: grid;
-  grid-template-columns: repeat(3, 58px);
-  grid-template-rows: repeat(3, 58px);
-  gap: 4px;
-}
-#direcional button { font-size: 18px; }
-#direcional [data-dir="cima"]     { grid-area: 1 / 2; }
-#direcional [data-dir="esquerda"] { grid-area: 2 / 1; }
-#direcional [data-dir="direita"]  { grid-area: 2 / 3; }
-#direcional [data-dir="baixo"]    { grid-area: 3 / 2; }
-
-#botao-acao {
-  width: 84px;
-  height: 84px;
-  margin-bottom: 20px;
-  font-size: 24px;
+/* Joystick */
+#joystick {
+  position: relative;
+  width: 140px;
+  height: 140px;
   border-radius: 50%;
+  background: rgba(21, 26, 48, .55);
+  border: 4px solid rgba(244, 233, 200, .75);
+  touch-action: none;
 }
+#joystick-botao {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 62px;
+  height: 62px;
+  margin: -31px 0 0 -31px;
+  border-radius: 50%;
+  background: rgba(242, 182, 50, .92);
+  border: 4px solid var(--ouro-escuro);
+  pointer-events: none;
+}
+
+/* Botões de ação */
+#botoes-acao { display: flex; flex-direction: column; align-items: flex-end; gap: 14px; }
+#botoes-acao button {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--creme);
+  background: rgba(21, 26, 48, .7);
+  border: 4px solid var(--creme);
+  cursor: pointer;
+  touch-action: none;
+}
+#botoes-acao button:active,
+#botoes-acao button.pressionado { background: var(--ouro); color: var(--noite); }
+
+#botao-ataque { width: 96px; height: 96px; }
+#botao-interagir {
+  width: 64px;
+  height: 64px;
+  font-family: var(--fonte-titulo);
+  font-size: 20px;
+  animation: piscar 1s steps(2) infinite;
+}
+@keyframes piscar { 50% { opacity: .55; } }
 
 
 /* ==========================================================================
-   8. RESPONSIVIDADE E ACESSIBILIDADE
+   9. RESPONSIVIDADE E ACESSIBILIDADE
    ========================================================================== */
+
+/* ----- Celulares ----- */
 @media (max-width: 640px) {
-  #minimapa { width: 128px; height: 100px; }
+  #minimapa { width: 132px; height: 102px; }
+  #hud-placar { min-width: 140px; padding: 8px 10px; }
   .hud-rotulo { font-size: 17px; }
   #tela-inicial-caixa { padding: 20px 16px 22px; }
   .subtitulo { font-size: 23px; }
   #instrucoes { font-size: 21px; }
-  #dialogo { bottom: 150px; max-height: 46vh; }   /* deixa espaço para os botões de toque */
-  .fala { font-size: 24px; }
-  #aviso-interacao { bottom: 26%; font-size: 22px; }
-  #dialogo-dica { display: none; }
-  #dialogo-rodape { justify-content: flex-end; }
+  .item { font-size: 25px; }
+  #info { padding: 12px 14px; }
+  #aviso-interacao { bottom: calc(30% + var(--seg-baixo)); font-size: 22px; white-space: normal; width: max-content; max-width: 90vw; text-align: center; line-height: 1.1; }
+}
+
+/* ----- Celular deitado (pouca altura) ----- */
+@media (max-height: 480px) {
+  #hud-placar { padding: 6px 10px; gap: 4px; }
+  #minimapa { width: 120px; height: 93px; }
+  #joystick { width: 118px; height: 118px; }
+  #joystick-botao { width: 52px; height: 52px; margin: -26px 0 0 -26px; }
+  #botao-ataque { width: 84px; height: 84px; }
+  #botao-interagir { width: 54px; height: 54px; }
+  #aviso-interacao { bottom: calc(26% + var(--seg-baixo)); }
+  #info-lista { padding-top: 8px; }
+  .item { font-size: 23px; margin-bottom: 6px; }
+  #vitoria-trofeu { width: 64px; height: 64px; }
+  #tela-inicial h1 { margin-bottom: 8px; }
+  .subtitulo { font-size: 21px; margin-bottom: 10px; }
+}
+
+/* ----- Tablets e telas de toque grandes: controles maiores ----- */
+@media (pointer: coarse) and (min-width: 700px) and (min-height: 600px) {
+  #joystick { width: 176px; height: 176px; }
+  #joystick-botao { width: 76px; height: 76px; margin: -38px 0 0 -38px; }
+  #botao-ataque { width: 120px; height: 120px; }
+  #botao-interagir { width: 76px; height: 76px; }
+  #minimapa { width: 220px; height: 170px; }
 }
 
 /* Em telas de toque o teclado não existe: esconde instruções de teclado */
@@ -416,6 +531,6 @@ a:focus-visible { outline: 3px dashed var(--creme); outline-offset: 3px; }
 
 /* Respeita quem prefere menos movimento */
 @media (prefers-reduced-motion: reduce) {
-  #aviso-interacao, #dialogo-dica { animation: none; }
-  #dialogo-log { scroll-behavior: auto; }
+  #aviso-interacao, #botao-interagir { animation: none; }
+  #info, #vitoria-caixa { animation: none; }
 }

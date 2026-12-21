@@ -8,98 +8,134 @@
     Este arquivo contém apenas a ESTRUTURA da página:
       - a tela inicial (título + instruções)
       - o canvas onde o mapa é desenhado
-      - o HUD (progresso + minimapa)
-      - a caixa de diálogo das conversas
-      - os controles de toque para celular
+      - o HUD (pontos, locais visitados, minimapa)
+      - o painel de INFORMAÇÃO (aparece depois de derrotar o vírus)
+      - a tela de VITÓRIA
+      - os controles de toque (celular e tablet)
 
     O visual fica em   estilo.css
     A lógica do jogo fica em   codigo.js
 
-    Arquivos de imagem necessários (na MESMA pasta deste arquivo):
-      construcoes.png  -> casas, prédios e objetos (poço, fonte...)
-      deivao.png       -> personagem (4 direções x 4 quadros)
-      mapa.png         -> tiles do chão, árvores, flores e pedras
+    Pasta de imagens (assets/), ao lado deste arquivo:
+      assets/construcoes_1.png  -> casas, prédios e objetos
+      assets/mapa_1.png         -> tiles do chão, árvores, flores, pedras
+      assets/deivao_21ccb0.png  -> personagem com espada (anda, corre e ataca)
+      assets/virus_1.png        -> os vírus (inimigos)
     ============================================================
   -->
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-  <title>Portfólio do Deivid — explore a cidade</title>
-  <meta name="description" content="Portfólio interativo em pixel art: caminhe pela cidade e conheça a formação, a experiência, as skills e os projetos do Deivid.">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#151a30">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Portfólio do Deivid — derrote os vírus e explore a cidade</title>
+  <meta name="description" content="Portfólio interativo em pixel art: derrote os vírus em frente a cada construção para descobrir a formação, a experiência, as skills e os projetos do Deivid.">
 
-  <!-- Fontes pixeladas (se estiver sem internet, o navegador usa as fontes reserva do CSS) -->
+  <!-- Fontes pixeladas (sem internet, o navegador usa as fontes reserva do CSS) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+
+  <!-- Imagens do jogo (caminhos dentro da pasta assets). O JavaScript também usa estes mesmos caminhos
+       (veja ARQUIVOS no codigo.js); aqui elas só são pré-carregadas para o jogo abrir mais rápido. -->
+  <link rel="preload" as="image" href="assets/construcoes_1.png">
+  <link rel="preload" as="image" href="assets/deivao_21ccb0.png">
+  <link rel="preload" as="image" href="assets/virus_1.png">
+  <link rel="preload" as="image" href="assets/mapa_1.png">
 
   <link rel="stylesheet" href="estilo.css">
 </head>
 <body>
 
   <!-- ========== CANVAS DO JOGO (o mapa é desenhado aqui) ========== -->
-  <canvas id="jogo" aria-label="Mapa do portfólio. Use as setas ou WASD para andar."></canvas>
+  <canvas id="jogo" aria-label="Mapa do portfólio. Use as setas ou WASD para andar e Espaço para atacar."></canvas>
 
-  <!-- ========== HUD: progresso e minimapa ========== -->
+  <!-- ========== HUD: pontos, locais e minimapa ========== -->
   <div id="hud" hidden>
-    <div id="hud-progresso" class="painel">
-      <span class="hud-rotulo">Locais visitados</span>
-      <strong id="contador">0/12</strong>
+    <div id="hud-esquerda">
+      <div id="hud-placar" class="painel">
+        <div class="hud-linha"><span class="hud-rotulo">Pontos</span><strong id="pontos">0</strong></div>
+        <div class="hud-linha"><span class="hud-rotulo">Locais</span><strong id="contador">0/12</strong></div>
+      </div>
+      <button id="botao-tela-cheia" class="painel" type="button" hidden aria-label="Tela cheia">⛶</button>
     </div>
-    <canvas id="minimapa" class="painel" width="144" height="112" aria-label="Minimapa"></canvas>
+    <canvas id="minimapa" class="painel" aria-label="Minimapa"></canvas>
   </div>
 
-  <!-- Aviso que aparece quando o jogador está perto de alguém/algo -->
+  <!-- Aviso que aparece quando o jogador está perto de um vírus ou de algo para ver -->
   <div id="aviso-interacao" class="painel" hidden>
-    <kbd>E</kbd> <span id="aviso-texto">Conversar</span>
+    <span id="aviso-tecla"></span> <span id="aviso-texto"></span>
   </div>
 
-  <!-- Mensagens rápidas (ex.: "Você visitou todos os locais!") -->
+  <!-- Mensagens rápidas (ex.: "+100 pontos") -->
   <div id="aviso-topo" class="painel" hidden role="status"></div>
 
-  <!-- ========== CAIXA DE DIÁLOGO ========== -->
-  <section id="dialogo" class="painel" hidden role="dialog" aria-modal="false" aria-labelledby="dialogo-nome">
-    <header id="dialogo-cabecalho">
+  <!-- ========== PAINEL DE INFORMAÇÃO ==========
+       Abre sozinho depois de derrotar o vírus de uma construção.
+       Mostra tudo de uma vez (formação, experiência, skills, projeto...). -->
+  <section id="info" class="painel" hidden role="dialog" aria-modal="true" aria-labelledby="info-titulo">
+    <header id="info-cabecalho">
       <canvas id="retrato" width="64" height="64" aria-hidden="true"></canvas>
-      <div id="dialogo-identificacao">
-        <h2 id="dialogo-nome">Nome</h2>
-        <p id="dialogo-local">Local</p>
+      <div id="info-identificacao">
+        <h2 id="info-titulo">Título</h2>
+        <p id="info-subtitulo">Subtítulo</p>
       </div>
-      <button id="dialogo-fechar" type="button" aria-label="Fechar conversa (Esc)">✕</button>
+      <button id="info-fechar" type="button" aria-label="Fechar informação (Esc)">✕</button>
     </header>
 
-    <!-- Aqui vão aparecendo as falas, uma a cada clique na seta para baixo -->
-    <div id="dialogo-log" aria-live="polite"></div>
+    <ul id="info-lista"></ul>
 
-    <footer id="dialogo-rodape">
-      <span id="dialogo-links"></span>   <!-- botões de link (projetos, GitHub...) criados pelo codigo.js -->
-      <span id="dialogo-dica">▼ Seta para baixo</span>
-      <button id="dialogo-proximo" class="botao" type="button">Próximo ▼</button>
+    <footer id="info-rodape">
+      <span id="info-links"></span>
+      <button id="info-continuar" class="botao" type="button">Continuar</button>
     </footer>
   </section>
 
-  <!-- ========== CONTROLES DE TOQUE (só aparecem em celular/tablet) ========== -->
-  <div id="controles-toque" hidden>
-    <div id="direcional">
-      <button type="button" data-dir="cima"     aria-label="Subir">▲</button>
-      <button type="button" data-dir="esquerda" aria-label="Esquerda">◀</button>
-      <button type="button" data-dir="direita"  aria-label="Direita">▶</button>
-      <button type="button" data-dir="baixo"    aria-label="Descer">▼</button>
+  <!-- ========== TELA DE VITÓRIA ========== -->
+  <div id="vitoria" hidden>
+    <div id="vitoria-caixa" class="painel" role="dialog" aria-modal="true" aria-labelledby="vitoria-titulo">
+      <canvas id="vitoria-trofeu" width="96" height="96" aria-hidden="true"></canvas>
+      <h2 id="vitoria-titulo">Parabéns! Você venceu.</h2>
+      <p id="vitoria-texto">Agora poderá contratar o Deivid com todas as suas habilidades.</p>
+      <p id="vitoria-pontos">Pontuação final: <strong id="vitoria-pontuacao">0</strong></p>
+      <div id="vitoria-links"></div>
+      <button id="botao-reiniciar" class="botao" type="button">Jogar novamente</button>
     </div>
-    <button id="botao-acao" type="button" aria-label="Conversar ou avançar">A</button>
+  </div>
+
+  <!-- ========== CONTROLES DE TOQUE (celular e tablet) ========== -->
+  <div id="controles-toque" hidden>
+    <!-- Joystick: arraste o botão redondo para andar -->
+    <div id="joystick" aria-label="Joystick para andar">
+      <div id="joystick-botao"></div>
+    </div>
+
+    <div id="botoes-acao">
+      <button id="botao-interagir" type="button" hidden aria-label="Ver informações">i</button>
+      <button id="botao-ataque" type="button" aria-label="Atacar com a espada">
+        <svg viewBox="0 0 32 32" width="38" height="38" aria-hidden="true">
+          <path d="M27 5v6L15 23l-6-6L21 5z" fill="currentColor"/>
+          <path d="M6 18l8 8" stroke="currentColor" stroke-width="3" fill="none"/>
+          <path d="M10 22l-5 5" stroke="currentColor" stroke-width="3.5" fill="none"/>
+        </svg>
+      </button>
+    </div>
   </div>
 
   <!-- ========== TELA INICIAL / CARREGAMENTO ========== -->
   <div id="tela-inicial">
     <div id="tela-inicial-caixa" class="painel">
       <h1>Portfólio do Deivid</h1>
-      <p class="subtitulo">Caminhe pela cidade e visite cada lugar para conhecer minha formação, minha experiência, minhas skills e meus projetos.</p>
+      <p class="subtitulo">Vírus tomaram a cidade! Derrote o vírus que protege cada construção para descobrir minha formação, minha experiência, minhas skills e meus projetos. Os lugares estão escondidos: explore o mapa para encontrá-los.</p>
 
       <ul id="instrucoes">
         <li><kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd> ou <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> para andar</li>
         <li><kbd>Shift</kbd> para correr</li>
-        <li><kbd>E</kbd> ou <kbd>Espaço</kbd> para conversar</li>
-        <li><kbd>↓</kbd> durante a conversa para ver a próxima informação</li>
-        <li><kbd>Esc</kbd> para sair da conversa</li>
+        <li><kbd>Espaço</kbd> ou <kbd>J</kbd> para golpear com a espada (5 golpes derrotam um vírus)</li>
+        <li><kbd>E</kbd> para rever uma informação ou ler placas</li>
+        <li><kbd>Esc</kbd> ou <kbd>Enter</kbd> para fechar as janelas</li>
       </ul>
+      <p id="instrucoes-toque" hidden>Use o <b>joystick</b> à esquerda para andar (empurre até o fim para correr) e o botão da <b>espada</b> à direita para atacar.</p>
 
       <button id="botao-iniciar" class="botao" type="button" disabled>Carregando imagens…</button>
       <p id="mensagem-erro" role="alert" hidden></p>
