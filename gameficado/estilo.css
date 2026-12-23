@@ -17,9 +17,7 @@
    ========================================================================== */
 
 
-/* ==========================================================================
-   1. VARIÁVEIS DE COR E FONTE
-   ========================================================================== */
+/* ---------- Variáveis de cor e fonte ---------- */
 :root {
   --noite:       #151a30;   /* fundo dos painéis */
   --noite-clara: #222a4d;   /* fundo de áreas internas */
@@ -42,9 +40,7 @@
 }
 
 
-/* ==========================================================================
-   2. BASE DA PÁGINA E CANVAS
-   ========================================================================== */
+/* ---------- Base da página e canvas ---------- */
 * { box-sizing: border-box; }
 
 html, body {
@@ -88,10 +84,8 @@ kbd {
 }
 
 
-/* ==========================================================================
-   3. PAINÉIS — moldura pixelada
-   Truque: várias box-shadow sem desfoque desenham uma borda "em degraus".
-   ========================================================================== */
+/* ---------- PAINÉIS — moldura pixelada ---------- */
+/* Truque: várias box-shadow sem desfoque desenham uma borda "em degraus". */
 .painel {
   background: var(--noite);
   color: var(--creme);
@@ -128,9 +122,7 @@ a:focus-visible { outline: 3px dashed var(--creme); outline-offset: 3px; }
 #info-lista, #tela-inicial-caixa, #vitoria-caixa { touch-action: pan-y; }
 
 
-/* ==========================================================================
-   4. TELA INICIAL
-   ========================================================================== */
+/* ---------- Tela inicial ---------- */
 #tela-inicial {
   position: fixed;
   inset: 0;
@@ -194,9 +186,7 @@ a:focus-visible { outline: 3px dashed var(--creme); outline-offset: 3px; }
 }
 
 
-/* ==========================================================================
-   5. HUD — pontos, minimapa e avisos
-   ========================================================================== */
+/* ---------- HUD — pontos, minimapa e avisos ---------- */
 #hud {
   position: fixed;
   top: calc(14px + var(--seg-topo));
@@ -222,8 +212,12 @@ a:focus-visible { outline: 3px dashed var(--creme); outline-offset: 3px; }
 .hud-rotulo { font-size: 20px; color: var(--creme-fraco); }
 #hud-placar strong { font-family: var(--fonte-titulo); font-size: 14px; color: var(--ouro); }
 
-#botao-tela-cheia {
-  pointer-events: auto;
+/* Os dois botõezinhos redondos do canto: som e tela cheia */
+#hud-botoes { display: flex; gap: 14px; }
+
+.botao-hud {
+  position: relative;
+  pointer-events: auto;     /* o resto do HUD ignora cliques, mas estes botões não */
   width: 44px;
   height: 44px;
   padding: 0;
@@ -232,10 +226,24 @@ a:focus-visible { outline: 3px dashed var(--creme); outline-offset: 3px; }
   color: var(--creme);
   cursor: pointer;
 }
+.botao-hud:hover { color: var(--ouro); }
+
+/* Quando o som está desligado aparece um risco vermelho por cima da notinha */
+.botao-hud.mudo { color: var(--creme-fraco); }
+.botao-hud.mudo::after {
+  content: '';
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  top: 50%;
+  height: 4px;
+  background: var(--tijolo);
+  transform: rotate(-40deg);
+}
 
 #minimapa {
-  width: 176px;
-  height: 136px;
+  width: 220px;
+  height: 170px;
   padding: 0;
   image-rendering: pixelated;
 }
@@ -270,10 +278,8 @@ a:focus-visible { outline: 3px dashed var(--creme); outline-offset: 3px; }
 }
 
 
-/* ==========================================================================
-   6. PAINEL DE INFORMAÇÃO
-   Abre sozinho quando o vírus de uma construção é derrotado.
-   ========================================================================== */
+/* ---------- Painel de informação ---------- */
+/* Abre sozinho quando o vírus de uma construção é derrotado. */
 #info {
   position: fixed;
   left: 50%;
@@ -376,9 +382,7 @@ a:focus-visible { outline: 3px dashed var(--creme); outline-offset: 3px; }
 #info-continuar, #info-links .botao { font-size: 10px; }
 
 
-/* ==========================================================================
-   7. TELA DE VITÓRIA
-   ========================================================================== */
+/* ---------- Tela de vitória ---------- */
 #vitoria {
   position: fixed;
   inset: 0;
@@ -416,10 +420,8 @@ a:focus-visible { outline: 3px dashed var(--creme); outline-offset: 3px; }
 #vitoria-links .botao { font-size: 10px; }
 
 
-/* ==========================================================================
-   8. CONTROLES DE TOQUE
-   O JS mostra esta área só em aparelhos de toque.
-   ========================================================================== */
+/* ---------- Controles de toque ---------- */
+/* O JS mostra esta área só em aparelhos de toque. */
 #controles-toque {
   position: fixed;
   left: calc(18px + var(--seg-esq));
@@ -482,13 +484,11 @@ a:focus-visible { outline: 3px dashed var(--creme); outline-offset: 3px; }
 @keyframes piscar { 50% { opacity: .55; } }
 
 
-/* ==========================================================================
-   9. RESPONSIVIDADE E ACESSIBILIDADE
-   ========================================================================== */
+/* ---------- Responsividade e acessibilidade ---------- */
 
 /* ----- Celulares ----- */
 @media (max-width: 640px) {
-  #minimapa { width: 132px; height: 102px; }
+  #minimapa { width: 150px; height: 116px; }
   #hud-placar { min-width: 140px; padding: 8px 10px; }
   .hud-rotulo { font-size: 17px; }
   #tela-inicial-caixa { padding: 20px 16px 22px; }
@@ -502,7 +502,7 @@ a:focus-visible { outline: 3px dashed var(--creme); outline-offset: 3px; }
 /* ----- Celular deitado (pouca altura) ----- */
 @media (max-height: 480px) {
   #hud-placar { padding: 6px 10px; gap: 4px; }
-  #minimapa { width: 120px; height: 93px; }
+  #minimapa { width: 132px; height: 102px; }
   #joystick { width: 118px; height: 118px; }
   #joystick-botao { width: 52px; height: 52px; margin: -26px 0 0 -26px; }
   #botao-ataque { width: 84px; height: 84px; }
@@ -521,7 +521,7 @@ a:focus-visible { outline: 3px dashed var(--creme); outline-offset: 3px; }
   #joystick-botao { width: 76px; height: 76px; margin: -38px 0 0 -38px; }
   #botao-ataque { width: 120px; height: 120px; }
   #botao-interagir { width: 76px; height: 76px; }
-  #minimapa { width: 220px; height: 170px; }
+  #minimapa { width: 264px; height: 204px; }
 }
 
 /* Em telas de toque o teclado não existe: esconde instruções de teclado */
@@ -534,3 +534,13 @@ a:focus-visible { outline: 3px dashed var(--creme); outline-offset: 3px; }
   #aviso-interacao, #botao-interagir { animation: none; }
   #info, #vitoria-caixa { animation: none; }
 }
+
+
+/* ---------- Link de voltar (tela inicial do jogo) ---------- */
+#link-voltar {
+  display: inline-block;
+  margin-top: 18px;
+  font-size: 22px;
+  color: var(--creme-fraco);
+}
+#link-voltar:hover { color: var(--ouro); }

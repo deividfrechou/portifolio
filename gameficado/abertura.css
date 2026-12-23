@@ -1,0 +1,208 @@
+/* abertura.css
+ *
+ * O visual da tela de abertura (index.html). É independente do estilo.css do
+ * jogo, para a abertura continuar simples e leve.
+ */
+
+/* As cores da abertura, para não repetir o código de cada cor várias vezes */
+:root {
+  --noite: #151a30;
+  --creme: #f4e9c8;
+  --creme-fraco: #b9b08f;
+  --ouro: #f2b632;
+  --ouro-escuro: #b57d0e;
+  --tijolo: #b5472f;
+  --grama: #4f9a2f;
+  --grama-escura: #3e8226;
+}
+
+* { box-sizing: border-box; }
+
+/* O fundo é uma grama feita só com CSS: dois gradientes em xadrez dão a
+   textura de "quadradinhos", parecida com a do chão do jogo. */
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 24px 16px;
+  color: var(--creme);
+  font-family: 'VT323', 'Courier New', monospace;
+  background-color: var(--grama);
+  background-image:
+    linear-gradient(45deg, var(--grama-escura) 25%, transparent 25%, transparent 75%, var(--grama-escura) 75%),
+    linear-gradient(45deg, var(--grama-escura) 25%, transparent 25%, transparent 75%, var(--grama-escura) 75%);
+  background-size: 48px 48px;
+  background-position: 0 0, 24px 24px;
+}
+
+/* A caixa central com o título e o botão. A "moldura pixelada" vem de várias
+   sombras sem desfoque, uma dentro da outra. */
+main {
+  width: min(720px, 100%);
+  margin-top: 56px;
+  padding: 34px 28px 36px;
+  text-align: center;
+  background: var(--noite);
+  border: 4px solid var(--creme);
+  box-shadow:
+    0 0 0 4px var(--noite),
+    8px 8px 0 4px rgba(0, 0, 0, 0.35);
+}
+
+h1 {
+  margin: 0 0 8px;
+  font-family: 'Press Start 2P', 'Courier New', monospace;
+  font-size: clamp(20px, 5vw, 36px);
+  line-height: 1.5;
+  color: var(--ouro);
+  text-shadow: 4px 4px 0 #000;
+}
+
+/* "Seja bem-vindo ao" fica numa linha própria, menor e em creme */
+.pequeno {
+  display: block;
+  margin-bottom: 10px;
+  font-size: 0.5em;
+  color: var(--creme);
+  text-shadow: 3px 3px 0 #000;
+}
+
+.divirta-se {
+  margin: 8px 0 26px;
+  font-size: clamp(32px, 6vw, 46px);
+  line-height: 1;
+}
+
+/* ---------- Os bonequinhos ---------- */
+/* Cada um é uma <div> que mostra só UM quadrinho da folha de sprites
+   (background-position escolhe qual). A animação troca de quadrinho de tempos
+   em tempos. As folhas têm quadros de 168 x 189 pixels. */
+.cena {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 10px;
+  height: 150px;
+  margin: 10px 0 0;
+}
+
+.deivao,
+.bicho {
+  width: 168px;
+  height: 189px;
+  transform-origin: bottom center;
+  transform: scale(0.72);
+  margin: 0 -22px;               /* o scale não mexe no espaço ocupado, então puxamos para perto */
+  image-rendering: auto;
+}
+
+/* O Deivão de frente, com a espada. Alterna entre os quadros 0 e 3 da primeira linha. */
+.deivao {
+  background-image: url('assets/deivao_21ccb0.png');
+  animation: deivao-andando 0.6s steps(1) infinite;
+}
+@keyframes deivao-andando {
+  0%   { background-position: 0 0; }
+  50%  { background-position: -504px 0; }
+}
+
+.bicho { background-image: url('assets/virus_1.png'); }
+
+/* O bug (primeira coluna da folha dos vírus) e o morcego (terceira coluna da segunda linha) */
+.bug {
+  animation: bug-voando 0.8s steps(1) infinite, boiar 2.4s ease-in-out infinite;
+}
+@keyframes bug-voando {
+  0%   { background-position: 0 0; }
+  50%  { background-position: -168px 0; }
+}
+
+.morcego {
+  animation: morcego-voando 0.7s steps(1) infinite, boiar 2s ease-in-out infinite;
+}
+@keyframes morcego-voando {
+  0%   { background-position: -336px -189px; }
+  50%  { background-position: -504px -189px; }
+}
+
+/* Os vírus sobem e descem devagar, como se estivessem flutuando */
+@keyframes boiar {
+  50% { margin-bottom: 14px; }
+}
+
+/* ---------- Botões ---------- */
+.botao {
+  display: inline-block;
+  padding: 1.1em 2em;
+  font-family: 'Press Start 2P', 'Courier New', monospace;
+  font-size: 15px;
+  color: var(--noite);
+  text-decoration: none;
+  background: var(--ouro);
+  box-shadow: 0 4px 0 var(--ouro-escuro);
+}
+.botao:hover { filter: brightness(1.1); }
+.botao:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ouro-escuro); }
+
+/* O botão de som fica no canto de cima, à direita */
+#botao-som {
+  position: fixed;
+  top: 14px;
+  right: 14px;
+  z-index: 2;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  font-size: 22px;
+  color: var(--creme);
+  background: var(--noite);
+  border: 4px solid var(--creme);
+  cursor: pointer;
+}
+#botao-som:hover { color: var(--ouro); }
+
+/* Com o som desligado aparece um risco vermelho por cima da notinha */
+#botao-som.mudo { color: var(--creme-fraco); }
+#botao-som.mudo::after {
+  content: '';
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  top: 50%;
+  height: 4px;
+  background: var(--tijolo);
+  transform: rotate(-40deg);
+}
+
+#dica-som {
+  margin: 20px 0 0;
+  font-size: 22px;
+  color: var(--creme-fraco);
+}
+
+/* ---------- Rodapé com os créditos ---------- */
+footer {
+  width: min(900px, 100%);
+  padding: 12px 18px;
+  font-size: 22px;
+  line-height: 1.15;
+  text-align: center;
+  background: var(--noite);
+  border: 4px solid var(--creme);
+}
+footer p { margin: 0; }
+footer a { color: var(--ouro); }
+footer a:hover { color: var(--creme); }
+
+/* ---------- Telas pequenas ---------- */
+@media (max-width: 640px) {
+  main { margin-top: 64px; padding: 26px 14px 28px; }
+  /* os três bonequinhos precisam caber lado a lado na caixa estreita */
+  .cena { height: 110px; }
+  .deivao, .bicho { transform: scale(0.5); margin: 0 -40px; }
+  footer { font-size: 19px; padding: 10px 12px; }
+}

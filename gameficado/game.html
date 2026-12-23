@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <!--
+    game.html — a página do jogo.
+
+    A tela de abertura (a primeira que a pessoa vê) é o index.html.
+    Daqui para baixo está só a estrutura da página:
+      - o canvas onde o mapa é desenhado
+      - o placar, o minimapa e os botões do canto da tela
+      - o painel de informação (abre depois de derrotar um vírus)
+      - a tela de vitória
+      - os controles de toque (celular e tablet)
+      - a tela inicial do jogo
+
+    O visual fica no estilo.css e a lógica nos arquivos .js, no final desta página.
+
+    Arquivos que o jogo usa, dentro da pasta assets:
+      construcoes_1.png    prédios e objetos
+      mapa_1.png           chão, árvores, flores e pedras
+      deivao_21ccb0.png    o personagem com espada
+      virus_1.png          os vírus
+      (os sons ficam na pasta musicas: abertura.mp3, fundo.mp3, espada.mp3, virus.mp3)
+  -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#151a30">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Mundo do Deivão — derrote os vírus e explore a cidade</title>
+  <meta name="description" content="Portfólio interativo em pixel art: derrote os vírus em frente a cada construção para descobrir a formação, a experiência, as skills e os projetos do Deivid.">
+
+  <!-- Fontes pixeladas do Google Fonts. Sem internet, o navegador usa as fontes reserva do CSS. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+
+  <!-- Pede para o navegador já ir baixando as imagens, para o jogo abrir mais rápido.
+       São os mesmos caminhos que estão no dados.js (variável IMAGENS). -->
+  <link rel="preload" as="image" href="assets/construcoes_1.png">
+  <link rel="preload" as="image" href="assets/deivao_21ccb0.png">
+  <link rel="preload" as="image" href="assets/virus_1.png">
+  <link rel="preload" as="image" href="assets/mapa_1.png">
+
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+
+  <!-- O mapa inteiro é desenhado aqui dentro -->
+  <canvas id="jogo" aria-label="Mapa do portfólio. Use as setas ou WASD para andar e Espaço para atacar."></canvas>
+
+  <!-- Canto da tela: placar à esquerda, minimapa à direita -->
+  <div id="hud" hidden>
+    <div id="hud-esquerda">
+      <div id="hud-placar" class="painel">
+        <div class="hud-linha"><span class="hud-rotulo">Pontos</span><strong id="pontos">0</strong></div>
+        <div class="hud-linha"><span class="hud-rotulo">Locais</span><strong id="contador">0/13</strong></div>
+      </div>
+      <div id="hud-botoes">
+        <button id="botao-som" class="botao-hud painel" type="button" aria-label="Desligar o som" aria-pressed="false">♪</button>
+        <button id="botao-tela-cheia" class="botao-hud painel" type="button" hidden aria-label="Tela cheia">⛶</button>
+      </div>
+    </div>
+    <canvas id="minimapa" class="painel" aria-label="Minimapa: as construções já visitadas aparecem com um X"></canvas>
+  </div>
+
+  <!-- Aviso do que dá para fazer agora ("Ataque o vírus!", "Ler a placa"...) -->
+  <div id="aviso-interacao" class="painel" hidden>
+    <span id="aviso-tecla"></span> <span id="aviso-texto"></span>
+  </div>
+
+  <!-- Painel de informação: abre sozinho depois de derrotar o vírus de uma construção -->
+  <section id="info" class="painel" hidden role="dialog" aria-modal="true" aria-labelledby="info-titulo">
+    <header id="info-cabecalho">
+      <canvas id="retrato" width="64" height="64" aria-hidden="true"></canvas>
+      <div id="info-identificacao">
+        <h2 id="info-titulo">Título</h2>
+        <p id="info-subtitulo">Subtítulo</p>
+      </div>
+      <button id="info-fechar" type="button" aria-label="Fechar informação (Esc)">✕</button>
+    </header>
+
+    <ul id="info-lista"></ul>
+
+    <footer id="info-rodape">
+      <span id="info-links"></span>
+      <button id="info-continuar" class="botao" type="button">Continuar</button>
+    </footer>
+  </section>
+
+  <!-- Tela de vitória: aparece quando todas as construções foram visitadas -->
+  <div id="vitoria" hidden>
+    <div id="vitoria-caixa" class="painel" role="dialog" aria-modal="true" aria-labelledby="vitoria-titulo">
+      <canvas id="vitoria-trofeu" width="96" height="96" aria-hidden="true"></canvas>
+      <h2 id="vitoria-titulo">Parabéns! Você venceu.</h2>
+      <p id="vitoria-texto">Agora poderá contratar o Deivid com todas as suas habilidades.</p>
+      <p id="vitoria-pontos">Pontuação final: <strong id="vitoria-pontuacao">0</strong></p>
+      <div id="vitoria-links"></div>
+      <button id="botao-reiniciar" class="botao" type="button">Jogar novamente</button>
+    </div>
+  </div>
+
+  <!-- Controles de toque. O JavaScript só mostra esta área em aparelhos de toque. -->
+  <div id="controles-toque" hidden>
+    <!-- Joystick: arraste a bolinha para andar -->
+    <div id="joystick" aria-label="Joystick para andar">
+      <div id="joystick-botao"></div>
+    </div>
+
+    <div id="botoes-acao">
+      <button id="botao-interagir" type="button" hidden aria-label="Ver informações">i</button>
+      <button id="botao-ataque" type="button" aria-label="Atacar com a espada">
+        <!-- a espada do botão é um desenho SVG simples -->
+        <svg viewBox="0 0 32 32" width="38" height="38" aria-hidden="true">
+          <path d="M27 5v6L15 23l-6-6L21 5z" fill="currentColor"/>
+          <path d="M6 18l8 8" stroke="currentColor" stroke-width="3" fill="none"/>
+          <path d="M10 22l-5 5" stroke="currentColor" stroke-width="3.5" fill="none"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Tela inicial do jogo (aparece por cima do mapa até clicar em "Começar") -->
+  <div id="tela-inicial">
+    <div id="tela-inicial-caixa" class="painel">
+      <h1>Mundo do Deivão</h1>
+      <p class="subtitulo">Vírus tomaram a cidade! Derrote o vírus que protege cada construção para descobrir minha formação, minha experiência, minhas skills e meus projetos. Os lugares estão escondidos: explore o mapa para encontrá-los.</p>
+
+      <ul id="instrucoes">
+        <li><kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd> ou <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> para andar</li>
+        <li><kbd>Shift</kbd> para correr</li>
+        <li><kbd>Espaço</kbd> ou <kbd>J</kbd> para golpear com a espada (5 golpes derrotam um vírus)</li>
+        <li><kbd>E</kbd> para rever uma informação ou ler placas</li>
+        <li><kbd>Esc</kbd> ou <kbd>Enter</kbd> para fechar as janelas</li>
+      </ul>
+      <p id="instrucoes-toque" hidden>Use o <b>joystick</b> à esquerda para andar (empurre até o fim para correr) e o botão da <b>espada</b> à direita para atacar.</p>
+
+      <button id="botao-iniciar" class="botao" type="button" disabled>Carregando imagens…</button>
+      <p id="mensagem-erro" role="alert" hidden></p>
+      <noscript><p>Este portfólio precisa de JavaScript ativado para funcionar.</p></noscript>
+
+      <a id="link-voltar" href="index.html">← Voltar para a abertura</a>
+    </div>
+  </div>
+
+  <!-- A ordem importa: o som.js e o dados.js precisam vir antes do codigo.js,
+       porque o codigo.js usa o que eles definem. -->
+  <script src="som.js"></script>
+  <script src="dados.js"></script>
+  <script src="codigo.js"></script>
+</body>
+</html>
