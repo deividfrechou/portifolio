@@ -54,9 +54,15 @@ portfolio/
 └── imagens/            # Pasta de imagens
     ├── avatar1.jpg     # Foto de perfil (seção início)
     ├── avatar2.png     # Foto da seção sobre
-    ├── biblioteca.png  # Imagem projeto 1
-    ├── forca.png       # Imagem projeto 2
-    └── blog.png        # Imagem projeto 3
+    ├── sala-de-leitura.jpg         # Projeto 1 - Sistema Biblioteca
+    ├── jogo-da-forca.jpg           # Projeto 2 - Jogo da Forca
+    ├── blog-atividades.jpg         # Projeto 3 - Blog de atividades
+    ├── biblioteca.png              # Projeto 4 - Biblioteca Pública Digital (provisória)
+    ├── blog-gringo.jpg             # Projeto 5 - Review Wise
+    ├── calculadora-clt.jpg         # Projeto 6 - Calculadora CLT
+    ├── promessa-do-amanhecer.jpg   # Projeto 7 - Landing page Hotmart
+    ├── listify.jpg                 # Projeto 8 - Listify
+    └── python-do-zero.jpg          # Projeto 9 - E-book Python do Zero
 ```
 
 ---
@@ -88,6 +94,7 @@ portfolio/
 - Cards de projetos em destaque
 - Tags de tecnologias utilizadas
 - Links para demos/repositórios
+- Projetos atuais: Sistema Biblioteca, Jogo da Forca, Blog de Atividades, Biblioteca Pública Digital, Review Wise, Calculadora CLT, Promessa do Amanhecer, Listify e Python do Zero
 
 ### 6. Seção Contato
 - Ícones de redes sociais
