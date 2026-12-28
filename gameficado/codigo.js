@@ -251,7 +251,7 @@ const el = {
   pontos:         document.getElementById('pontos'),
   contador:       document.getElementById('contador'),
   minimapa:       document.getElementById('minimapa'),
-  botaoSom:       document.getElementById('botao-som'),
+  botoesSom:      document.querySelectorAll('.botao-som'),     // tem um na tela inicial e outro no placar
   telaCheia:      document.getElementById('botao-tela-cheia'),
   aviso:          document.getElementById('aviso-interacao'),
   avisoTecla:     document.getElementById('aviso-tecla'),
@@ -1929,7 +1929,7 @@ function reiniciarJogo() {
   el.telaInicial.hidden = false;
   estado = 'menu';
   atualizarControlesToque();
-  el.botaoIniciar.focus();
+  el.botaoIniciar.focus({ preventScroll: true });   // sem rolar a caixa até o botão
 }
 
 // Coloca a câmera direto em cima do jogador, sem a animação suave.
@@ -2071,11 +2071,14 @@ function configurarToque() {
   });
 }
 
-// O botão de som mostra um risquinho quando está mudo.
+// Os botões de som mostram um risquinho quando o som está desligado.
+// Como são dois (tela inicial e placar), a gente atualiza todos de uma vez.
 function atualizarBotaoSom() {
-  el.botaoSom.classList.toggle('mudo', Som.mudo);
-  el.botaoSom.setAttribute('aria-pressed', Som.mudo ? 'true' : 'false');
-  el.botaoSom.setAttribute('aria-label', Som.mudo ? 'Ligar o som' : 'Desligar o som');
+  for (const botao of el.botoesSom) {
+    botao.classList.toggle('mudo', Som.mudo);
+    botao.setAttribute('aria-pressed', Som.mudo ? 'true' : 'false');
+    botao.setAttribute('aria-label', Som.mudo ? 'Ligar o som' : 'Desligar o som');
+  }
 }
 
 function configurarInterface() {
@@ -2088,10 +2091,12 @@ function configurarInterface() {
   el.botaoIniciar.addEventListener('click', e => { iniciarJogo(); e.currentTarget.blur(); });
 
   // som
-  el.botaoSom.addEventListener('click', e => {
-    Som.alternarMudo();
-    e.currentTarget.blur();       // sem isso a barra de espaço "apertaria" o botão de novo
-  });
+  for (const botao of el.botoesSom) {
+    botao.addEventListener('click', e => {
+      Som.alternarMudo();
+      e.currentTarget.blur();       // sem isso a barra de espaço "apertaria" o botão de novo
+    });
+  }
   Som.aoMudar = atualizarBotaoSom;
   atualizarBotaoSom();
 
@@ -2107,8 +2112,9 @@ function configurarInterface() {
 // ---------------------------------------------------------------------------
 
 // Chamado quando o jogador clica em "Começar a explorar".
-// É aqui que a música de fundo começa: os navegadores só deixam tocar som
-// depois que a pessoa clica ou toca em alguma coisa.
+// A música de fundo já tentou começar quando a página abriu (veja iniciar()).
+// Se o navegador bloqueou, o clique neste botão libera. A chamada abaixo não
+// atrapalha se ela já estiver tocando.
 function iniciarJogo() {
   if (estado !== 'menu') return;
 
@@ -2132,6 +2138,10 @@ function iniciar() {
   configurarInterface();
   atualizarControlesToque();
 
+  // A música de fundo tenta começar já na abertura da página, sem precisar clicar.
+  // Se o navegador bloquear, o som.js espera o primeiro toque e começa nessa hora.
+  Som.musica('fundo');
+
   carregarTudo()
     .then(() => {
       carregarProgresso();
@@ -2142,7 +2152,7 @@ function iniciar() {
       estado = 'menu';
       el.botaoIniciar.disabled = false;
       el.botaoIniciar.textContent = 'Começar a explorar';
-      el.botaoIniciar.focus();
+      el.botaoIniciar.focus({ preventScroll: true });   // sem rolar a caixa até o botão
     })
     .catch(erro => {
       // erro.message traz o caminho da imagem que não foi encontrada

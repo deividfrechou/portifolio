@@ -4,19 +4,17 @@
 // A tela de abertura (index.html) e o jogo (game.html) usam este mesmo arquivo,
 // então o botão de ligar/desligar o som funciona igual nas duas páginas.
 
-// Onde está cada arquivo de áudio. As músicas ficam na pasta "musicas".
-// Cada som tem uma lista de caminhos: o primeiro é o certo, e o segundo só é
-// usado se o primeiro não for encontrado. Se você trocar o nome de algum mp3,
-// é só mudar aqui.
+// Onde está cada arquivo de áudio. Todos ficam na pasta "musicas".
+// Se você trocar o nome de algum mp3, é só mudar o caminho aqui.
 const SONS = {
-  abertura: ['musicas/abertura.mp3', 'assets/abertura.mp3'],   // música da tela de abertura
-  fundo:    ['musicas/fundo.mp3',    'assets/fundo.mp3'],      // música de fundo durante o jogo
-  espada:   ['musicas/espada.mp3',   'assets/espada.mp3'],     // golpe de espada
-  virus:    ['musicas/virus.mp3',    'assets/virus.mp3']       // vírus morrendo
+  abertura: 'musicas/abertura.mp3',   // música da tela de abertura
+  fundo:    'musicas/fundo.mp3',      // música de fundo durante o jogo
+  espada:   'musicas/espada.mp3',     // golpe de espada
+  virus:    'musicas/virus.mp3'       // vírus morrendo
 };
 
 // Volume de cada som, de 0 (mudo) até 1 (máximo).
-// A música fica baixinha para não cobrir os efeitos.
+// A música fica mais baixa para não cobrir os efeitos.
 const VOLUMES = {
   abertura: 0.5,
   fundo:    0.3,
@@ -27,37 +25,20 @@ const VOLUMES = {
 // Nome usado para lembrar, no navegador, se a pessoa deixou o som desligado.
 const CHAVE_MUDO = 'mundo-do-deivao-mudo';
 
-// Cria o objeto Audio de um som. Se o arquivo do primeiro caminho não existir,
-// o navegador avisa (evento "error") e a gente troca para o próximo da lista.
-function criarAudio(nome) {
-  const caminhos = SONS[nome];
-  const audio = new Audio(caminhos[0]);
-  let proximo = 1;
-
-  audio.addEventListener('error', () => {
-    if (proximo < caminhos.length) {
-      audio.src = caminhos[proximo++];
-      audio.load();
-      // se estava para tocar, tenta de novo com o arquivo novo
-      if (audio.dataset.tocar === '1') audio.play().catch(() => {});
-    }
-  });
-  return audio;
-}
-
 const Som = {
   musicaAtual: null,        // objeto Audio da música que está tocando
   nomeMusica: '',           // qual música é (abertura ou fundo)
-  mudo: false,              // som desligado pelo botão?
-  esperandoClique: false,   // o navegador bloqueou o autoplay e estamos esperando um clique
-  aoMudar: null,            // função opcional chamada quando liga/desliga o som
+  mudo: false,              // a pessoa desligou o som pelo botão?
+  esperandoToque: false,    // o navegador bloqueou o som e estamos esperando um toque/clique
+  ouvindo: false,           // já estamos "de olho" no primeiro toque? (evita registrar duas vezes)
+  aoMudar: null,            // função opcional, chamada sempre que algo muda (ligou, desligou, começou a tocar)
 
-  // Chamado uma vez, quando a página abre.
+  // Roda uma vez, quando a página abre.
   iniciar() {
     try {
       this.mudo = localStorage.getItem(CHAVE_MUDO) === '1';
     } catch (erro) {
-      this.mudo = false;    // sem localStorage, começa com som ligado
+      this.mudo = false;    // sem localStorage, começa com o som ligado
     }
 
     // Se a aba ficar escondida a gente pausa a música, para ela não tocar "no vazio".
@@ -75,8 +56,9 @@ const Som = {
 
     if (this.musicaAtual) this.musicaAtual.pause();
 
-    const audio = criarAudio(nome);
+    const audio = new Audio(SONS[nome]);
     audio.loop = true;
+    audio.preload = 'auto';          // já vai baixando o arquivo (a música de abertura é grande)
     audio.volume = VOLUMES[nome];
     this.musicaAtual = audio;
     this.nomeMusica = nome;
@@ -84,47 +66,58 @@ const Som = {
   },
 
   // Tenta dar o play na música atual.
-  // Os navegadores não deixam tocar som sozinho antes de a pessoa clicar em alguma coisa.
-  // Quando isso acontece o play() falha e a gente tenta de novo no primeiro clique/tecla.
+  //
+  // IMPORTANTE: os navegadores (principalmente no celular) NÃO deixam uma página
+  // tocar som sozinha antes de a pessoa tocar ou clicar em alguma coisa. Isso é
+  // uma regra deles, e nenhum site consegue passar por cima.
+  // Então a gente faz o seguinte: tenta tocar assim que a página abre (funciona
+  // em alguns navegadores) e, se for bloqueado, fica esperando o PRIMEIRO toque,
+  // clique ou tecla em qualquer lugar da página e começa a tocar nessa hora.
   tocarMusicaAtual() {
     const audio = this.musicaAtual;
     if (!audio || this.mudo || document.hidden) return;
 
-    audio.dataset.tocar = '1';
     const promessa = audio.play();
-    if (promessa === undefined) return;
+    if (promessa === undefined) return;      // navegadores muito antigos não devolvem promessa
 
     promessa.then(() => {
-      this.esperandoClique = false;
+      this.esperandoToque = false;
       if (this.aoMudar) this.aoMudar();
     }).catch(() => {
-      this.esperandoClique = true;
+      // foi bloqueado: avisa a tela (para mostrar a dica) e espera o primeiro toque
+      this.esperandoToque = true;
       if (this.aoMudar) this.aoMudar();
-      this.esperarInteracao();
+      this.esperarPrimeiroToque();
     });
   },
 
-  // Fica de olho no primeiro clique, toque ou tecla para liberar a música.
-  esperarInteracao() {
+  // Fica de olho no primeiro toque, clique ou tecla para liberar a música.
+  //
+  // Repare que NÃO usamos "pointerdown" nem "touchstart". No celular o navegador
+  // só considera que a pessoa "interagiu de verdade" quando o dedo é LEVANTADO
+  // (touchend / pointerup / click). Foi por isso que a música não tocava no celular.
+  esperarPrimeiroToque() {
     if (this.ouvindo) return;
     this.ouvindo = true;
 
+    const eventos = ['click', 'touchend', 'pointerup', 'keydown'];
+
     const liberar = () => {
+      for (const nome of eventos) document.removeEventListener(nome, liberar, true);
       this.ouvindo = false;
-      document.removeEventListener('pointerdown', liberar);
-      document.removeEventListener('keydown', liberar);
-      this.tocarMusicaAtual();
+      this.tocarMusicaAtual();      // se ainda for bloqueado, ele volta a esperar sozinho
     };
-    document.addEventListener('pointerdown', liberar);
-    document.addEventListener('keydown', liberar);
+
+    // o "true" no final faz o nosso código rodar ANTES dos outros da página,
+    // mesmo que algum botão pare a propagação do evento
+    for (const nome of eventos) document.addEventListener(nome, liberar, true);
   },
 
-  // Toca um efeito curto (espada, vírus...). Cria um Audio novo a cada vez
+  // Toca um efeito curto (espada, vírus...). Cria um Audio novo a cada vez,
   // para dois golpes seguidos poderem tocar ao mesmo tempo, um em cima do outro.
   efeito(nome) {
-    if (this.mudo || !SONS[nome]) return;      // som desligado, ou nome que não existe na lista lá de cima
-    const audio = criarAudio(nome);
-    audio.dataset.tocar = '1';
+    if (this.mudo || !SONS[nome]) return;
+    const audio = new Audio(SONS[nome]);
     audio.volume = VOLUMES[nome];
     audio.play().catch(() => { /* se o navegador não deixar, o jogo segue sem o som */ });
   },

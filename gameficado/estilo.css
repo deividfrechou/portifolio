@@ -158,11 +158,11 @@ a:focus-visible { outline: 3px dashed var(--creme); outline-offset: 3px; }
 }
 
 #instrucoes {
-  margin: 0 0 24px;
-  padding: 14px 16px;
+  margin: 0 0 20px;
+  padding: 10px 16px;
   list-style: none;
-  font-size: 24px;
-  line-height: 1.9;
+  font-size: 22px;
+  line-height: 1.7;
   background: var(--noite-clara);
 }
 
@@ -544,3 +544,12 @@ a:focus-visible { outline: 3px dashed var(--creme); outline-offset: 3px; }
   color: var(--creme-fraco);
 }
 #link-voltar:hover { color: var(--ouro); }
+
+
+/* ---------- Botão de som da tela inicial do jogo ---------- */
+/* No placar ele fica junto dos outros botões; aqui ele fica solto no canto da tela. */
+#tela-inicial .botao-som {
+  position: fixed;
+  top: calc(14px + var(--seg-topo));
+  right: calc(14px + var(--seg-dir));
+}

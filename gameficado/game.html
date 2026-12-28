@@ -57,7 +57,7 @@
         <div class="hud-linha"><span class="hud-rotulo">Locais</span><strong id="contador">0/13</strong></div>
       </div>
       <div id="hud-botoes">
-        <button id="botao-som" class="botao-hud painel" type="button" aria-label="Desligar o som" aria-pressed="false">♪</button>
+        <button class="botao-som botao-hud painel" type="button" aria-label="Desligar o som" aria-pressed="false">♪</button>
         <button id="botao-tela-cheia" class="botao-hud painel" type="button" hidden aria-label="Tela cheia">⛶</button>
       </div>
     </div>
@@ -141,6 +141,9 @@
 
       <a id="link-voltar" href="index.html">← Voltar para a abertura</a>
     </div>
+
+    <!-- Botão de som da tela inicial (o do placar só aparece depois que o jogo começa) -->
+    <button class="botao-som botao-hud painel" type="button" aria-label="Desligar o som" aria-pressed="false">♪</button>
   </div>
 
   <!-- A ordem importa: o som.js e o dados.js precisam vir antes do codigo.js,
