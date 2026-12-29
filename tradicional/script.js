@@ -16,9 +16,9 @@
  * de digitação no elemento com classe 'texto-multiplo'
  */
 const typed = new Typed('.texto-multiplo', {
-    strings: ['Web Developer', 'Front-end Developer'], // Textos que serão digitados
-    typeSpeed: 100,        // Velocidade de digitação (ms por caractere)
-    backSpeed: 100,        // Velocidade ao apagar (ms por caractere)
+    strings: ['Web Developer', 'Front-end Developer', 'Back-end Developer', 'Especialista em Formação Humana'], // Textos que serão digitados
+    typeSpeed: 50,        // Velocidade de digitação (ms por caractere)
+    backSpeed: 50,        // Velocidade ao apagar (ms por caractere)
     backDelay: 1000,       // Tempo de espera antes de apagar (ms)
     loop: true             // Repetir animação infinitamente
 });
