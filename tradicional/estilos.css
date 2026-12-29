@@ -415,17 +415,23 @@ nav a:hover {
     transform: translateY(-10px);
 }
 
-/* Container da imagem do projeto */
+/* Container da imagem do projeto
+   Sem padding para a imagem ocupar toda a parte superior do card */
 .imagem-projeto {
     text-align: center;
-    padding: 2rem;
+    padding: 0;
     background: rgba(0, 173, 181, 0.1);
+    overflow: hidden; /* Mantém a imagem dentro das bordas arredondadas */
 }
 
-/* Imagem do projeto */
+/* Imagem do projeto
+   Ocupa 100% da largura do card em qualquer tela (desktop, tablet e celular).
+   A proporção 16:9 mantém todos os cards com a mesma altura de imagem */
 .img-projeto {
-    width: 200px;
-    max-width: 100%; /* Responsivo */
+    display: block; /* Remove o espaço em branco abaixo da imagem */
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover; /* Preenche a área sem deformar a imagem */
 }
 
 /* Conteúdo textual do card de projeto */

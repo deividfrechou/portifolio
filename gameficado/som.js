@@ -5,12 +5,17 @@
 // então o botão de ligar/desligar o som funciona igual nas duas páginas.
 
 // Onde está cada arquivo de áudio. Todos ficam na pasta "musicas".
-// Se você trocar o nome de algum mp3, é só mudar o caminho aqui.
+//
+// Cada som tem uma LISTA de caminhos. O primeiro é o nome certo; os seguintes
+// são o mesmo arquivo escrito com letra maiúscula. Isso existe por causa do
+// GitHub (e de qualquer servidor Linux): lá "Abertura.mp3" e "abertura.mp3" são
+// arquivos DIFERENTES, enquanto no Windows são o mesmo. Assim o jogo funciona
+// mesmo que o arquivo tenha sido enviado com a primeira letra maiúscula.
 const SONS = {
-  abertura: 'musicas/abertura.mp3',   // música da tela de abertura
-  fundo:    'musicas/fundo.mp3',      // música de fundo durante o jogo
-  espada:   'musicas/espada.mp3',     // golpe de espada
-  virus:    'musicas/virus.mp3'       // vírus morrendo
+  abertura: ['musicas/abertura.mp3', 'musicas/Abertura.mp3'], // música da tela de abertura
+  fundo: ['musicas/fundo.mp3', 'musicas/Fundo.mp3'], // música de fundo durante o jogo
+  espada: ['musicas/espada.mp3', 'musicas/Espada.mp3'], // golpe de espada
+  virus: ['musicas/virus.mp3', 'musicas/Virus.mp3'] // vírus morrendo
 };
 
 // Volume de cada som, de 0 (mudo) até 1 (máximo).
@@ -24,6 +29,37 @@ const VOLUMES = {
 
 // Nome usado para lembrar, no navegador, se a pessoa deixou o som desligado.
 const CHAVE_MUDO = 'mundo-do-deivao-mudo';
+
+/**
+ * Cria o objeto Audio de um som. Se o arquivo do primeiro caminho não existir
+ * (erro 404), o navegador dispara o evento "error" e a gente troca para o
+ * próximo caminho da lista.
+ */
+function criarAudio(nome) {
+  const caminhos = SONS[nome];
+  const audio = new Audio(caminhos[0]);
+  let tentativa = 0;
+
+  audio.addEventListener('error', () => {
+    tentativa++;
+    if (tentativa >= caminhos.length) return; // acabaram os caminhos: segue sem esse som
+
+    audio.src = caminhos[tentativa];
+    audio.load();
+
+    // Se a gente já tinha mandado tocar, toca de novo com o arquivo certo.
+    if (audio.dataset.tocar === '1') {
+      audio
+        .play()
+        .then(() => {
+          Som.esperandoToque = false;
+          if (Som.aoMudar) Som.aoMudar();
+        })
+        .catch(() => {});
+    }
+  });
+  return audio;
+}
 
 const Som = {
   musicaAtual: null,        // objeto Audio da música que está tocando
@@ -56,7 +92,7 @@ const Som = {
 
     if (this.musicaAtual) this.musicaAtual.pause();
 
-    const audio = new Audio(SONS[nome]);
+    const audio = criarAudio(nome);
     audio.loop = true;
     audio.preload = 'auto';          // já vai baixando o arquivo (a música de abertura é grande)
     audio.volume = VOLUMES[nome];
@@ -77,30 +113,39 @@ const Som = {
     const audio = this.musicaAtual;
     if (!audio || this.mudo || document.hidden) return;
 
+    audio.dataset.tocar = '1';
     const promessa = audio.play();
-    if (promessa === undefined) return;      // navegadores muito antigos não devolvem promessa
+    if (promessa === undefined) return; // navegadores muito antigos não devolvem promessa
 
-    promessa.then(() => {
-      this.esperandoToque = false;
-      if (this.aoMudar) this.aoMudar();
-    }).catch(() => {
-      // foi bloqueado: avisa a tela (para mostrar a dica) e espera o primeiro toque
-      this.esperandoToque = true;
-      if (this.aoMudar) this.aoMudar();
-      this.esperarPrimeiroToque();
-    });
+    promessa
+      .then(() => {
+        this.esperandoToque = false;
+        if (this.aoMudar) this.aoMudar();
+      })
+      .catch((erro) => {
+        // "NotAllowedError" = o navegador bloqueou o som automático. Só nesse caso
+        // esperamos o primeiro toque. Outros erros (arquivo não encontrado, por
+        // exemplo) são tratados pelo evento "error" do criarAudio.
+        if (erro && erro.name !== 'NotAllowedError') return;
+
+        this.esperandoToque = true;
+        if (this.aoMudar) this.aoMudar();
+        this.esperarPrimeiroToque();
+      });
   },
 
   // Fica de olho no primeiro toque, clique ou tecla para liberar a música.
   //
-  // Repare que NÃO usamos "pointerdown" nem "touchstart". No celular o navegador
-  // só considera que a pessoa "interagiu de verdade" quando o dedo é LEVANTADO
-  // (touchend / pointerup / click). Foi por isso que a música não tocava no celular.
+  // Ouvimos vários eventos de propósito. No computador o navegador libera o som
+  // já no "mousedown"; no celular ele só considera que a pessoa "interagiu de
+  // verdade" quando o dedo é LEVANTADO (touchend / pointerup / click). Se um
+  // evento chegar cedo demais e o navegador ainda recusar, a gente simplesmente
+  // volta a esperar o próximo.
   esperarPrimeiroToque() {
     if (this.ouvindo) return;
     this.ouvindo = true;
 
-    const eventos = ['click', 'touchend', 'pointerup', 'keydown'];
+    const eventos = ['mousedown', 'pointerdown', 'click', 'touchend', 'pointerup', 'keydown'];
 
     const liberar = () => {
       for (const nome of eventos) document.removeEventListener(nome, liberar, true);
@@ -117,7 +162,8 @@ const Som = {
   // para dois golpes seguidos poderem tocar ao mesmo tempo, um em cima do outro.
   efeito(nome) {
     if (this.mudo || !SONS[nome]) return;
-    const audio = new Audio(SONS[nome]);
+    const audio = criarAudio(nome);
+    audio.dataset.tocar = '1';
     audio.volume = VOLUMES[nome];
     audio.play().catch(() => { /* se o navegador não deixar, o jogo segue sem o som */ });
   },
